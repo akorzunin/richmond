@@ -8,14 +8,18 @@ import { InternalApiCatCatResponseFromJSON } from './client/models';
 import { catQueryKeys } from './hooks/useCatData';
 import './app/globals.css';
 
-// The server already fetched this public cat. Let React own the head after navigation.
+// The server already fetched this public cat.
 const initialCat = document.getElementById('initial-cat');
 if (initialCat) {
     const cat = InternalApiCatCatResponseFromJSON(JSON.parse(initialCat.textContent));
     if (cat.catId != null) queryClient.setQueryData(catQueryKeys.detail(cat.catId), cat);
     initialCat.remove();
-    document.head.querySelectorAll('[data-cat-preview]').forEach((element) => element.remove());
 }
+
+// Static preview tags are for crawlers. React owns the head for SPA navigation.
+document.head
+    .querySelectorAll('[data-home-preview], [data-cat-preview]')
+    .forEach((element) => element.remove());
 
 createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>

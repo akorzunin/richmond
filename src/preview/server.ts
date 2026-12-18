@@ -54,21 +54,23 @@ function renderPreview(html: string, cat: InternalApiCatCatResponse, canonical: 
 export async function catDocument(html: string, url: string, api = CLOUD_API) {
     const match = /^\/cats\/(\d+)\/?(?:\?.*)?$/.exec(url);
     if (!match) return;
+    // A direct cat URL must not advertise the homepage, even if its preview is unavailable.
+    const shell = html.replace(/[ \t]*<meta\b[^>]*\sdata-home-preview\b[^>]*>\n?/g, '');
     const id = Number(match[1]);
-    if (!Number.isSafeInteger(id)) return { status: 404, html };
+    if (!Number.isSafeInteger(id)) return { status: 404, html: shell };
 
     try {
         const response = await fetch(`${api}/api/v1/cat/${id}`, { signal: AbortSignal.timeout(2500) });
-        if (response.status === 404) return { status: 404, html };
+        if (response.status === 404) return { status: 404, html: shell };
         if (!response.ok) throw new Error(`Cat API returned ${response.status}`);
         const cat: InternalApiCatCatResponse = await response.json();
         if (cat.catId !== id) throw new Error('Unexpected cat response');
         const canonical = `https://richmond.akorz.duckdns.org/cats/${id}`;
-        return { status: 200, html: renderPreview(html, cat, canonical) };
+        return { status: 200, html: renderPreview(shell, cat, canonical) };
     } catch (error) {
         console.error(`Preview unavailable for cat ${id}`, error);
         // Browsers can still boot the SPA and retry; crawlers should not cache a blank preview.
-        return { status: 503, html };
+        return { status: 503, html: shell };
     }
 }
 

@@ -5,6 +5,16 @@ import { catDocument } from './server.ts';
 
 const shell = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 
+test('the home preview is in the static HTML head', () => {
+    const head = shell.split('</head>')[0];
+    assert.match(head, /property="og:type" content="website"/);
+    assert.match(head, /property="og:url" content="https:\/\/richmond\.akorz\.duckdns\.org\/"/);
+    assert.match(head, /property="og:title" content="Пушистик дня"/);
+    assert.match(head, /property="og:description"\s+content="[^"]+"/);
+    assert.match(head, /property="og:image" content="https:\/\/richmond\.akorz\.duckdns\.org\/rich\.jpg"/);
+    assert.match(head, /name="twitter:card" content="summary_large_image"/);
+});
+
 test('a direct cat URL returns the preview in the HTML head and one safe copy of the API data', async (t) => {
     const cat = {
         catId: 17,
@@ -17,6 +27,8 @@ test('a direct cat URL returns the preview in the HTML head and one safe copy of
     assert.equal(page?.status, 200);
     assert.equal(request.mock.calls[0].arguments[0], 'http://richmond-api:8080/api/v1/cat/17');
     const head = page.html.split('</head>')[0];
+    assert.doesNotMatch(head, /data-home-preview|rich\.jpg/);
+    assert.equal(head.match(/property="og:title"/g)?.length, 1);
     assert.ok(head.includes('property="og:title" content="Кот &quot;Мур&quot; &amp; $&amp; &lt;Мяу&gt;"'));
     assert.ok(head.includes('property="og:url" content="https://richmond.akorz.duckdns.org/cats/17"'));
     assert.ok(head.includes('property="og:description"'));
@@ -66,8 +78,11 @@ test('non-cat routes do not fetch; missing cats and API failures still serve the
         assert.equal(await catDocument(shell, url), undefined);
     }
     assert.equal(request.mock.callCount(), 0);
-    assert.deepEqual(await catDocument(shell, '/cats/123'), { status: 404, html: shell });
+    const missing = await catDocument(shell, '/cats/123');
+    assert.equal(missing?.status, 404);
+    assert.match(missing.html, /id="root"/);
+    assert.doesNotMatch(missing.html, /property="og:|name="twitter:/);
     request.mock.mockImplementation(async () => new Response(null, { status: 500 }));
     t.mock.method(console, 'error', () => {});
-    assert.deepEqual(await catDocument(shell, '/cats/123'), { status: 503, html: shell });
+    assert.deepEqual(await catDocument(shell, '/cats/123'), { status: 503, html: missing.html });
 });
