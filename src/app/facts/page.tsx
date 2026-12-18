@@ -1,23 +1,9 @@
-'use client';
-
 import { useState, useEffect } from 'react';
-import {
-    Card,
-    Button,
-    Chip,
-    Badge,
-    Tip,
-    CardContent,
-} from '@/components/ui';
-import {
-    Sparkles,
-    Coffee,
-    RefreshCw,
-    Share2,
-    BookOpen,
-    AlertCircle,
-    Smile,
-} from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tip, TooltipProvider } from '@/components/ui/tooltip';
+import { Sparkles, Coffee, RefreshCw, Share2, BookOpen, AlertCircle, Smile } from 'lucide-react';
 
 const catFacts = [
     {
@@ -99,17 +85,11 @@ const funCatFacts = [
 ];
 
 const CatFactsPage = () => {
-    const [dailyFact, setDailyFact] = useState<string>('');
+    const [dailyFact] = useState(() => funCatFacts[Math.floor(Math.random() * funCatFacts.length)]);
     const [funFactIndex, setFunFactIndex] = useState(0);
     const [progress, setProgress] = useState(0);
 
     useEffect(() => {
-        const randomFact = funCatFacts[Math.floor(Math.random() * funCatFacts.length)];
-        setDailyFact(randomFact);
-    }, []);
-
-    useEffect(() => {
-        setProgress(0);
         const duration = 10000;
         const intervalTime = 100;
         const step = (intervalTime / duration) * 100;
@@ -140,6 +120,7 @@ const CatFactsPage = () => {
     };
 
     const handleNewFact = () => {
+        setProgress(0);
         setFunFactIndex((prev) => (prev + 1) % funCatFacts.length);
     };
 
@@ -169,8 +150,7 @@ const CatFactsPage = () => {
                                         <BookOpen size={48} className="text-white hidden sm:block" />
                                     </div>
                                     <Badge
-                                        color="warning"
-                                        variant="solid"
+                                        variant="warning"
                                         className="absolute -top-2 -right-2 animate-bounce text-[10px] sm:text-xs"
                                     >
                                         СЕГОДНЯ
@@ -180,7 +160,9 @@ const CatFactsPage = () => {
                             <div className="flex-grow w-full text-center md:text-left">
                                 <div className="flex items-center gap-2 mb-2 sm:mb-3 justify-center md:justify-start">
                                     <Coffee className="text-amber-600" size={20} />
-                                    <h2 className="text-lg sm:text-2xl font-bold text-foreground">Факт дня</h2>
+                                    <h2 className="text-lg sm:text-2xl font-bold text-foreground">
+                                        Факт дня
+                                    </h2>
                                 </div>
 
                                 <p className="text-base sm:text-xl italic text-foreground/80 mb-3">
@@ -210,23 +192,20 @@ const CatFactsPage = () => {
                                     {/* Кнопки: на мобиле — в один ряд по центру, на десктопе — слева */}
                                     <div className="flex flex-row gap-2 sm:gap-3 justify-center md:justify-start md:order-1">
                                         <Button
-                                            color="primary"
-                                            variant="shadow"
                                             size="sm"
-                                            startContent={<Share2 size={16} />}
                                             onClick={handleShare}
                                             className="text-xs sm:text-sm"
                                         >
+                                            <Share2 size={16} />
                                             Поделиться
                                         </Button>
                                         <Button
-                                            color="default"
-                                            variant="flat"
+                                            variant="muted"
                                             size="sm"
-                                            startContent={<RefreshCw size={16} />}
                                             onClick={handleNewFact}
                                             className="text-xs sm:text-sm"
                                         >
+                                            <RefreshCw size={16} />
                                             Другой факт
                                         </Button>
                                     </div>
@@ -255,15 +234,12 @@ const CatFactsPage = () => {
                                             className="rounded-xl border border-default-200 dark:border-default-100 bg-white/60 dark:bg-default-100/60 mb-2 px-3 sm:px-4 py-2 sm:py-3"
                                         >
                                             <div className="flex items-start gap-2 min-w-0">
-                                                <Badge
-                                                    color="default"
-                                                    variant="flat"
-                                                    size="sm"
-                                                    className="flex-shrink-0"
-                                                >
+                                                <Badge variant="secondary" className="flex-shrink-0">
                                                     #{index + 1}
                                                 </Badge>
-                                                <span className="font-semibold text-sm sm:text-base">{fact}</span>
+                                                <span className="font-semibold text-sm sm:text-base">
+                                                    {fact}
+                                                </span>
                                             </div>
                                         </div>
                                     ))}
@@ -279,7 +255,7 @@ const CatFactsPage = () => {
                             <div className="flex-shrink-0">
                                 <div className="relative">
                                     <img
-                                        src="/25.jpg"
+                                        src={`${import.meta.env.BASE_URL}25.jpg`}
                                         alt="Милый котик"
                                         width={200}
                                         height={200}
@@ -293,16 +269,27 @@ const CatFactsPage = () => {
                             <div className="flex-grow">
                                 <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4 justify-center md:justify-start">
                                     <Smile className="text-rose-500" size={22} />
-                                    <h2 className="text-lg sm:text-2xl font-bold">Кошки делают нас счастливее!</h2>
+                                    <h2 className="text-lg sm:text-2xl font-bold">
+                                        Кошки делают нас счастливее!
+                                    </h2>
                                 </div>
                                 <p className="text-sm sm:text-lg mb-3 sm:mb-4 text-center md:text-left">
-                                    Научно доказано, что общение с кошками снижает стресс, нормализует давление
-                                    и повышает уровень окситоцина — гормона счастья!
+                                    Научно доказано, что общение с кошками снижает стресс, нормализует
+                                    давление и повышает уровень окситоцина — гормона счастья!
                                 </p>
                                 <div className="flex flex-wrap gap-2 sm:gap-3 justify-center md:justify-start">
-                                    <Chip color="success" variant="dot" size="sm">Снижение стресса на 30%</Chip>
-                                    <Chip color="primary" variant="dot" size="sm">Улучшение настроения</Chip>
-                                    <Chip color="warning" variant="dot" size="sm">Терапевтический эффект</Chip>
+                                    <Badge variant="secondary">
+                                        <span className="size-2 rounded-full bg-success" />
+                                        Снижение стресса на 30%
+                                    </Badge>
+                                    <Badge variant="secondary">
+                                        <span className="size-2 rounded-full bg-primary" />
+                                        Улучшение настроения
+                                    </Badge>
+                                    <Badge variant="secondary">
+                                        <span className="size-2 rounded-full bg-warning" />
+                                        Терапевтический эффект
+                                    </Badge>
                                 </div>
                             </div>
                         </div>
@@ -314,28 +301,24 @@ const CatFactsPage = () => {
                         Понравились факты? Расскажи друзьям о чудесном мире котиков!
                     </p>
                     <Button
-                        color="warning"
-                        variant="shadow"
+                        variant="warning"
                         size="lg"
-                        startContent={<Share2 size={20} />}
                         className="bg-gradient-to-r from-pink-500 to-purple-500 text-white font-bold px-6 sm:px-8 py-4 sm:py-6 text-base sm:text-lg rounded-2xl"
                         onClick={handleShare}
                     >
+                        <Share2 size={20} />
                         Поделиться фактами с друзьями
                     </Button>
                 </div>
 
                 <div className="fixed bottom-4 right-4 z-10">
-                    <Tip content="Нашли ошибку? Сообщите нам!" side="left">
-                        <Button
-                            isIconOnly
-                            color="warning"
-                            variant="shadow"
-                            className="rounded-full"
-                        >
-                            <AlertCircle size={24} />
-                        </Button>
-                    </Tip>
+                    <TooltipProvider>
+                        <Tip content="Нашли ошибку? Сообщите нам!" side="left">
+                            <Button variant="warning" size="icon" className="rounded-full">
+                                <AlertCircle size={24} />
+                            </Button>
+                        </Tip>
+                    </TooltipProvider>
                 </div>
             </div>
 

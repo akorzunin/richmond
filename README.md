@@ -1,35 +1,46 @@
-## Run dev server
+# Richmond
 
-```bash
-pnpm dev
+React SPA with Vite, TanStack Router and Query, Tailwind CSS and shadcn/ui. Caddy serves static files; only direct cat page requests need a small Node 24 handler.
+
+## Development
+
+Use Node.js 24, pnpm 10, [Task](https://taskfile.dev/) and [prek](https://prek.j178.dev/).
+
+```sh
+pnpm install --frozen-lockfile
+prek install
+task d
 ```
 
-on [http://localhost:3000](http://localhost:3000)
+Open the URL Vite prints (normally `http://localhost:5173`). `task d` runs `pnpm dev`. Without configuration, dev and production use `https://richmond-api.akorz.duckdns.org` and `https://richmond-s3-api.akorz.duckdns.org`. **Writes affect the cloud backend.** For a local backend, copy `.env.local.example` to `.env.local` and restart Vite. Only use public values for `VITE_API_URL` and `VITE_BASE_S3_URL`; they are bundled into the client. Allow the frontend origin in the API's CORS settings.
 
-## API Client Configuration
+Routes are declared in `src/router.tsx`. Keep non-home pages lazy and share query options between route loaders and components. Import shadcn components directly from `@/components/ui/<name>` to keep unused controls out of the initial bundle.
 
-Copy `.env.local.example` to `.env.local` to use the test server, or configure a locally running API and image storage:
+- `pnpm format` runs Oxfmt. `pnpm lint` runs Oxlint. `pnpm checkTs` runs tsgo.
+- `prek run --all-files` runs whitespace, final newline, LF, format, lint and type checks.
+- `pnpm test` runs Node tests. `pnpm verify` checks formatting, types, lint, tests and the production build.
+
+## Workstation deployment and social previews
+
+Use `https://richmond.akorz.duckdns.org/cats/17` for sharing. On a direct request, Caddy sends `/cats/<id>` to the loopback-only preview service. It fetches the public cat from the local Go API, adds escaped Open Graph and Twitter tags to Vite's HTML, and includes the result for TanStack Query. No crawler detection, JavaScript execution or per-cat build is required. Subsequent in-app navigation uses the SPA. Telegram may cache previously fetched previews.
+
+1. The workstation needs the existing `richmond-api` Compose deployment (`richmond-api_default` network) and DNS for `richmond.akorz.duckdns.org` pointing at edge Caddy.
+2. In the `main` GitHub environment, set `ANSIBLE_HOSTS` (inventory containing only `remote_workstation`) and `ANSIBLE_PASS` (vault password) as secrets. Set `ANSIBLE_KNOWN_HOSTS` as an environment variable with the workstation's trusted SSH host key. `.github/workflows/workstation.yml` verifies, builds and deploys on pushes to `main` or manual dispatch from `main`. It installs the files in `/srv/deploy/richmond-web` and starts the preview service on `127.0.0.1:9904`.
+3. Once the frontend is installed, deploy the updated `playbooks/workstation-caddy/deploy.yaml` from `../ansible-playbooks` **once** to enable the site and read-only static mount. No edge reload is required for future frontend releases.
+
+Check a current cat with `task d` or the public URL after deployment:
+
+```sh
+curl -fsS -A 'TelegramBot (like TwitterBot)' http://localhost:5173/cats/17 | grep 'property="og:'
+curl -fsS -A 'TelegramBot (like TwitterBot)' https://richmond.akorz.duckdns.org/cats/17 | grep 'property="og:'
 ```
-NEXT_PUBLIC_API_URL=http://localhost:8080
-NEXT_PUBLIC_BASE_S3_URL=http://localhost:9900
-```
 
-Without `.env.local`, the app defaults to these local addresses. Restart `pnpm dev` after changing environment variables. The API must allow requests from the frontend origin (normally `http://localhost:3000`) through CORS.
+`pnpm preview` alone only serves static files. `pnpm build && node src/preview/server.ts` runs the production cat handler on port 8080, using the cloud API unless `CAT_API_ORIGIN` is set.
 
-## API Client Generation
+## API client generation
 
-The TypeScript API client is generated from the OpenAPI spec using `openapi-generator`.
+`src/client/` is generated. With a local API running, use the command below. Alternatively use `https://richmond-api.akorz.duckdns.org/swagger/doc.json` as the input spec.
 
-### Prerequisites
-
-- Local API must be running at `http://localhost:8080/doc.json`
- or use test server at `https://richmond-api.akorz.duckdns.org/swagger/doc.json`
-- Swagger spec available at `http://localhost:8080/swagger/index.html`
-
-### Generate Client
-
-Run this command from the project root:
-
-```bash
-pnpm dlx @openapitools/openapi-generator-cli@2.31.1 generate -i http://localhost:8080/swagger/doc.json  -g typescript-fetch  -o src/client  --additional-properties=typescriptVersion=5.0.0
+```sh
+pnpm dlx @openapitools/openapi-generator-cli@2.31.1 generate -i http://localhost:8080/swagger/doc.json -g typescript-fetch -o src/client --additional-properties=typescriptVersion=5.0.0
 ```

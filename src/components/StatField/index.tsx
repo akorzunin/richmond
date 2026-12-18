@@ -37,23 +37,12 @@ const colorClasses: Record<StatFieldColor, { border: string; label: string; valu
     },
 };
 
-const StatField = ({
-    label,
-    children,
-    color = 'primary',
-    className = '',
-}: StatFieldProps) => {
+const StatField = ({ label, children, color = 'primary', className = '' }: StatFieldProps) => {
     const c = colorClasses[color];
     return (
-        <fieldset
-            className={`min-w-0 rounded-xl border ${c.border} px-3 pb-2 pt-1 ${className}`}
-        >
-            <legend className={`ml-1 px-1 text-xs font-medium ${c.label}`}>
-                {label}
-            </legend>
-            <div className={`text-sm font-medium text-center ${c.value}`}>
-                {children}
-            </div>
+        <fieldset className={`min-w-0 rounded-xl border ${c.border} px-3 pb-2 pt-1 ${className}`}>
+            <legend className={`ml-1 px-1 text-xs font-medium ${c.label}`}>{label}</legend>
+            <div className={`text-sm font-medium text-center ${c.value}`}>{children}</div>
         </fieldset>
     );
 };

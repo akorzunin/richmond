@@ -1,6 +1,4 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
     Dialog,
     DialogClose,
@@ -30,14 +28,6 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
     const [regIsLoading, setRegIsLoading] = useState(false);
     const [regError, setRegError] = useState('');
     const [regSuccess, setRegSuccess] = useState('');
-
-    useEffect(() => {
-        setRegLogin('');
-        setRegPassword('');
-        setRegConfirmPassword('');
-        setRegError('');
-        setRegSuccess('');
-    }, [isOpen]);
 
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -100,9 +90,7 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
                     </DialogHeader>
 
                     <div className="flex flex-col gap-4 py-4">
-                        {regError && (
-                            <p className="text-danger text-sm text-center">{regError}</p>
-                        )}
+                        {regError && <p className="text-danger text-sm text-center">{regError}</p>}
                         {regSuccess && (
                             <p className="text-success text-sm text-center font-medium">{regSuccess}</p>
                         )}
@@ -112,8 +100,8 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
                             label="Придумайте логин"
                             placeholder="Минимум 3 символа"
                             value={regLogin}
-                            onValueChange={setRegLogin}
-                            isRequired
+                            onChange={(event) => setRegLogin(event.target.value)}
+                            required
                             minLength={3}
                         />
 
@@ -122,10 +110,10 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
                             placeholder="Минимум 6 символов"
                             type={regShowPassword ? 'text' : 'password'}
                             value={regPassword}
-                            onValueChange={setRegPassword}
-                            isRequired
+                            onChange={(event) => setRegPassword(event.target.value)}
+                            required
                             minLength={6}
-                            endContent={(
+                            suffix={
                                 <button
                                     type="button"
                                     onClick={() => setRegShowPassword(!regShowPassword)}
@@ -137,7 +125,7 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
                                         <Eye className="w-4 h-4 text-foreground/40 hover:text-primary transition-colors" />
                                     )}
                                 </button>
-                            )}
+                            }
                         />
 
                         <Input
@@ -145,9 +133,9 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
                             placeholder="Введите пароль ещё раз"
                             type={regShowConfirmPassword ? 'text' : 'password'}
                             value={regConfirmPassword}
-                            onValueChange={setRegConfirmPassword}
-                            isRequired
-                            endContent={(
+                            onChange={(event) => setRegConfirmPassword(event.target.value)}
+                            required
+                            suffix={
                                 <button
                                     type="button"
                                     onClick={() => setRegShowConfirmPassword(!regShowConfirmPassword)}
@@ -159,7 +147,7 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
                                         <Eye className="w-4 h-4 text-foreground/40 hover:text-primary transition-colors" />
                                     )}
                                 </button>
-                            )}
+                            }
                         />
 
                         <div className="flex justify-start">
@@ -175,18 +163,14 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
 
                     <DialogFooter className="gap-3">
                         <DialogClose asChild>
-                            <Button
-                                color="danger"
-                                variant="light"
-                                className="hover:bg-danger/10"
-                            >
+                            <Button variant="ghost" className="hover:bg-danger/10">
                                 Отмена
                             </Button>
                         </DialogClose>
                         <Button
-                            color="success"
+                            variant="success"
                             type="submit"
-                            isLoading={regIsLoading}
+                            disabled={regIsLoading}
                             className="shadow-md hover:shadow-lg transition-shadow"
                         >
                             {regIsLoading ? 'Регистрируем...' : 'Зарегистрироваться 🐾'}

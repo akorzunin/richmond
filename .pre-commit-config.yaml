@@ -1,0 +1,27 @@
+exclude: ^(src/client/|pnpm-lock\.yaml$)
+repos:
+    - repo: https://github.com/pre-commit/pre-commit-hooks
+      rev: v6.0.0
+      hooks:
+          - id: trailing-whitespace
+          - id: end-of-file-fixer
+          - id: mixed-line-ending
+            args: [--fix=lf]
+    - repo: local
+      hooks:
+          - id: oxfmt
+            name: oxfmt
+            language: system
+            entry: pnpm exec oxfmt --write
+            files: \.(css|html|[cm]?[jt]sx?|json|md|ya?ml)$
+          - id: oxlint
+            name: oxlint
+            language: system
+            entry: pnpm exec oxlint --deny-warnings
+            files: \.[cm]?[jt]sx?$
+          - id: tsgo
+            name: tsgo
+            language: system
+            entry: pnpm checkTs
+            pass_filenames: false
+            files: \.(tsx?|json)$

@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, X } from 'lucide-react';
 import {
@@ -30,9 +28,7 @@ type Photo = { file: File; preview: string };
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export const MAX_UPLOAD_SIZE = 32 * 1024 * 1024;
 
-const AddPostModal = ({
-    catId, catName, isOpen, onClose, onCreated,
-}: AddPostModalProps) => {
+const AddPostModal = ({ catId, catName, isOpen, onClose, onCreated }: AddPostModalProps) => {
     const [title, setTitle] = useState('');
     const [body, setBody] = useState('');
     const [photos, setPhotos] = useState<Photo[]>([]);
@@ -46,9 +42,12 @@ const AddPostModal = ({
         photosRef.current = photos;
     }, [photos]);
 
-    useEffect(() => () => {
-        photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview));
-    }, []);
+    useEffect(
+        () => () => {
+            photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview));
+        },
+        [],
+    );
 
     const reset = () => {
         setTitle('');
@@ -66,14 +65,17 @@ const AddPostModal = ({
     };
 
     const addPhotos = (files: File[]) => {
-        const invalidFile = files.find((file) => !file.type.startsWith('image/') || file.size > MAX_FILE_SIZE);
+        const invalidFile = files.find(
+            (file) => !file.type.startsWith('image/') || file.size > MAX_FILE_SIZE,
+        );
         if (invalidFile) {
             setError(`Файл ${invalidFile.name} должен быть изображением до 10 МБ`);
             return;
         }
 
-        const totalSize = photos.reduce((total, photo) => total + photo.file.size, 0)
-            + files.reduce((total, file) => total + file.size, 0);
+        const totalSize =
+            photos.reduce((total, photo) => total + photo.file.size, 0) +
+            files.reduce((total, file) => total + file.size, 0);
         if (totalSize > MAX_UPLOAD_SIZE) {
             setError('Общий размер фотографий не должен превышать 32 МБ');
             return;
@@ -142,23 +144,29 @@ const AddPostModal = ({
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={(open) => { if (!open) close(); }}>
+        <Dialog
+            open={isOpen}
+            onOpenChange={(open) => {
+                if (!open) close();
+            }}
+        >
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <DialogHeader>
                         <DialogTitle className="text-2xl text-primary">Новый пост для {catName}</DialogTitle>
-                        <DialogDescription>
-                            Поделитесь новостями о вашем пушистике!
-                        </DialogDescription>
+                        <DialogDescription>Поделитесь новостями о вашем пушистике!</DialogDescription>
                     </DialogHeader>
 
                     <Input
                         label="Заголовок *"
                         value={title}
-                        onValueChange={(value) => { setTitle(value); setError(''); }}
+                        onChange={(event) => {
+                            setTitle(event.target.value);
+                            setError('');
+                        }}
                         placeholder="Например: Прогулка во дворе"
                         maxLength={200}
-                        isRequired
+                        required
                         autoFocus
                     />
                     <Textarea
@@ -167,28 +175,26 @@ const AddPostModal = ({
                         onChange={(event) => setBody(event.target.value)}
                         placeholder={`Например: Сегодня ${catName} гулял во дворе и ему на нос сел мистер шмель!`}
                         maxLength={5000}
-                        minRows={3}
+                        rows={3}
                     />
 
                     <div className="space-y-3">
                         <p className="text-sm font-medium text-foreground/80">Фотографии *</p>
                         <div className="flex flex-wrap gap-2">
                             <Button
-                                color="primary"
-                                variant="flat"
+                                variant="soft"
                                 type="button"
-                                startContent={<Camera size={18} />}
                                 onClick={() => cameraInputRef.current?.click()}
                             >
+                                <Camera size={18} />
                                 Снять фото
                             </Button>
                             <Button
-                                color="secondary"
-                                variant="flat"
+                                variant="soft-secondary"
                                 type="button"
-                                startContent={<ImagePlus size={18} />}
                                 onClick={() => photoInputRef.current?.click()}
                             >
+                                <ImagePlus size={18} />
                                 Выбрать фото
                             </Button>
                         </div>
@@ -233,11 +239,20 @@ const AddPostModal = ({
                         )}
                     </div>
 
-                    {error && <p role="alert" className="rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700">{error}</p>}
+                    {error && (
+                        <p
+                            role="alert"
+                            className="rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700"
+                        >
+                            {error}
+                        </p>
+                    )}
 
                     <DialogFooter>
-                        <Button color="default" variant="flat" type="button" onClick={close}>Отмена</Button>
-                        <Button color="primary" type="submit" isLoading={isSaving}>
+                        <Button variant="muted" type="button" onClick={close}>
+                            Отмена
+                        </Button>
+                        <Button type="submit" disabled={isSaving}>
                             {isSaving ? 'Публикуем...' : 'Опубликовать'}
                         </Button>
                     </DialogFooter>

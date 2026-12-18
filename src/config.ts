@@ -1,25 +1,16 @@
-import {
-    CatApi,
-    Configuration,
-    FileApi,
-    HealthApi,
-    PostApi,
-    UserApi,
-} from './client';
+import { CatApi, Configuration, FileApi, PostApi, UserApi } from './client';
 import type { InternalApiCatCatResponse, InternalApiPostPostResponse } from './client/models';
-import {
-    InternalApiCatCatResponseFromJSON,
-    InternalApiPostPostResponseFromJSON,
-} from './client/models';
+import { InternalApiCatCatResponseFromJSON, InternalApiPostPostResponseFromJSON } from './client/models';
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8080';
-export const BASE_S3_URL = process.env.NEXT_PUBLIC_BASE_S3_URL ?? 'http://localhost:9900';
+import { CLOUD_API, CLOUD_STORAGE } from './preview/endpoints';
 
-export const apiConfig = new Configuration({ basePath: API_URL });
+export const API_URL = import.meta.env.VITE_API_URL || CLOUD_API;
+const BASE_S3_URL = import.meta.env.VITE_BASE_S3_URL || CLOUD_STORAGE;
+
+const apiConfig = new Configuration({ basePath: API_URL });
 
 export const catApi = new CatApi(apiConfig);
-export const fileApi = new FileApi(apiConfig);
-export const healthApi = new HealthApi(apiConfig);
+const fileApi = new FileApi(apiConfig);
 export const postApi = new PostApi(apiConfig);
 export const userApi = new UserApi(apiConfig);
 
@@ -30,10 +21,7 @@ export const getCatOfWeek = async (): Promise<InternalApiCatCatResponse | null> 
     return InternalApiCatCatResponseFromJSON(await response.json());
 };
 
-export const setCatOfWeek = async (
-    id: number,
-    authorization: string,
-): Promise<InternalApiCatCatResponse> => {
+export const setCatOfWeek = async (id: number, authorization: string): Promise<InternalApiCatCatResponse> => {
     const response = await fetch(`${API_URL}/api/v1/cat/${id}/of-week`, {
         method: 'PUT',
         headers: { Authorization: authorization },
@@ -55,8 +43,10 @@ export type ImageQuality = 'original' | 'preview' | 'thumbnail';
 
 export function isGifImage(image: ImageMetadata | null | undefined) {
     if (!image) return false;
-    return image.type?.split(';')[0].trim().toLowerCase() === 'image/gif'
-        || [image.originalUrl, image.key, image.url].some((url) => /\.gif(?:[?#]|$)/i.test(url ?? ''));
+    return (
+        image.type?.split(';')[0].trim().toLowerCase() === 'image/gif' ||
+        [image.originalUrl, image.key, image.url].some((url) => /\.gif(?:[?#]|$)/i.test(url ?? ''))
+    );
 }
 
 export function getImagePath(image: ImageMetadata | null | undefined, quality: ImageQuality = 'preview') {
@@ -66,13 +56,26 @@ export function getImagePath(image: ImageMetadata | null | undefined, quality: I
         return getS3Path(image.originalUrl || image.url || '');
     }
 
-    const url = quality === 'original'
-        ? image.originalUrl ?? image.previewUrl ?? image.url
-        : quality === 'thumbnail'
-            ? image.thumbnailUrl ?? image.previewUrl ?? image.url
-            : image.previewUrl ?? image.url;
+    const url =
+        quality === 'original'
+            ? (image.originalUrl ?? image.previewUrl ?? image.url)
+            : quality === 'thumbnail'
+              ? (image.thumbnailUrl ?? image.previewUrl ?? image.url)
+              : (image.previewUrl ?? image.url);
 
     return getS3Path(url ?? '');
+}
+
+// Legacy photos only have a storage URL. Download via the API to avoid requiring S3 CORS.
+export function getOriginalPhoto(source: string, key?: string) {
+    if (!key) {
+        const url = new URL(source, BASE_S3_URL);
+        if (url.origin !== new URL(BASE_S3_URL).origin || !url.pathname.startsWith('/main/')) {
+            throw new Error('Invalid storage URL');
+        }
+        key = decodeURIComponent(url.pathname.slice('/main/'.length));
+    }
+    return fileApi.apiV1FileKeyGet({ key, quality: 'original' });
 }
 
 const updateCatPhotos = async (
@@ -92,12 +95,10 @@ const updateCatPhotos = async (
     if (!response.ok) throw new Error(`Photo update failed: ${response.status}`);
 };
 
-export const updateCatImages = (id: number, authorization: string, files: Blob[]) => (
-    updateCatPhotos(id, authorization, 'images', files)
-);
-export const updateCatTitlePhoto = (id: number, authorization: string, file: Blob) => (
-    updateCatPhotos(id, authorization, 'title-photo', [file])
-);
+export const updateCatImages = (id: number, authorization: string, files: Blob[]) =>
+    updateCatPhotos(id, authorization, 'images', files);
+export const updateCatTitlePhoto = (id: number, authorization: string, file: Blob) =>
+    updateCatPhotos(id, authorization, 'title-photo', [file]);
 
 export const updatePostImages = async (
     id: number,

@@ -1,7 +1,6 @@
-'use client';
-
 import React, { FC } from 'react';
 import { PhotoSlider } from 'react-photo-view';
+import 'react-photo-view/dist/react-photo-view.css';
 import { TyCat } from '@/types';
 
 type Props = {
@@ -28,9 +27,9 @@ const ViewPhotoModal: FC<Props> = ({
     const sources = hasPreviewImages
         ? (images ?? []).map((img) => img.src)
         : [
-            cat.logo_original_path || cat.logo_path,
-            ...(cat.gallery_original?.length ? cat.gallery_original : cat.gallery),
-        ].filter(Boolean);
+              cat.logo_original_path || cat.logo_path,
+              ...(cat.gallery_original?.length ? cat.gallery_original : cat.gallery),
+          ].filter(Boolean);
 
     const normalizedIndex = selectedImageIndex < 0 ? 0 : selectedImageIndex;
 

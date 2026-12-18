@@ -1,10 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { catApi, getCatOfWeek, postApi, setCatOfWeek } from '../config';
 import { auth } from '../lib/auth';
-import {
-    InternalApiPostListPostsResponse,
-    InternalApiPostPostResponse,
-} from '../client/models';
+import { ResponseError } from '../client';
 
 export const catQueryKeys = {
     all: ['cats'] as const,
@@ -16,15 +13,14 @@ export const postQueryKeys = {
     all: ['posts'] as const,
 };
 
-export const useCats = () => useQuery({
+export const catsQuery = queryOptions({
     queryKey: catQueryKeys.all,
     queryFn: () => catApi.apiV1CatAllGet(),
 });
 
-export const useCatOfWeek = () => useQuery({
+export const catOfWeekQuery = queryOptions({
     queryKey: catQueryKeys.ofWeek,
     queryFn: getCatOfWeek,
-    staleTime: 60 * 1000,
 });
 
 export const useSetCatOfWeek = () => {
@@ -44,19 +40,15 @@ export const useSetCatOfWeek = () => {
     });
 };
 
-export const useCat = (id: number) => useQuery({
-    queryKey: catQueryKeys.detail(id),
-    queryFn: () => catApi.apiV1CatIdGet({ id }, { cache: 'no-store' }),
-    enabled: Number.isInteger(id),
-});
+export const catQuery = (id: number) =>
+    queryOptions({
+        queryKey: catQueryKeys.detail(id),
+        queryFn: () => catApi.apiV1CatIdGet({ id }, { cache: 'no-store' }),
+        retry: (count, error) =>
+            !(error instanceof ResponseError && error.response.status === 404) && count < 2,
+    });
 
-export const useCatPosts = (catId: number) => useQuery<
-    InternalApiPostListPostsResponse,
-    Error,
-    InternalApiPostPostResponse[]
->({
+export const postsQuery = queryOptions({
     queryKey: postQueryKeys.all,
     queryFn: () => postApi.apiV1PostAllGet({ limit: 100 }),
-    select: (response) => (response.posts ?? []).filter((post) => post.catId === String(catId)),
-    enabled: Number.isInteger(catId),
 });

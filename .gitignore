@@ -13,12 +13,14 @@
 # testing
 /coverage
 
-# next.js
+# production
+/dist
+/deploy/richmond-web.tar.gz
+
+# legacy Next.js outputs
 /.next/
 /out/
-
-# production
-/build
+next-env.d.ts
 
 # misc
 .DS_Store
@@ -34,9 +36,5 @@ yarn-error.log*
 .env*
 !.env.local.example
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
-next-env.d.ts

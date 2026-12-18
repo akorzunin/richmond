@@ -1,0 +1,48 @@
+name: Deploy Richmond to workstation
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: richmond-workstation
+    cancel-in-progress: false
+
+jobs:
+    deploy:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-24.04
+        environment:
+            name: main
+            url: https://richmond.akorz.duckdns.org
+        steps:
+            - uses: actions/checkout@v6
+            - uses: pnpm/action-setup@v4
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm verify
+            - run: tar -czf deploy/richmond-web.tar.gz dist src/preview/{server,catMetadata,endpoints}.ts
+            - name: Check deployment credentials and SSH host key are configured
+              env:
+                  ANSIBLE_HOSTS: ${{ secrets.ANSIBLE_HOSTS }}
+                  ANSIBLE_PASS: ${{ secrets.ANSIBLE_PASS }}
+                  ANSIBLE_KNOWN_HOSTS: ${{ vars.ANSIBLE_KNOWN_HOSTS }}
+              run: |
+                  : "${ANSIBLE_HOSTS:?Missing ANSIBLE_HOSTS secret}"
+                  : "${ANSIBLE_PASS:?Missing ANSIBLE_PASS secret}"
+                  : "${ANSIBLE_KNOWN_HOSTS:?Missing ANSIBLE_KNOWN_HOSTS variable}"
+            - name: Deploy with Ansible
+              uses: dawidd6/action-ansible-playbook@126642a1c6ce512da255ef2b41e8ee90f0077474 # v9
+              with:
+                  directory: deploy
+                  playbook: deploy.yaml
+                  inventory: ${{ secrets.ANSIBLE_HOSTS }}
+                  vault_password: ${{ secrets.ANSIBLE_PASS }}
+                  known_hosts: ${{ vars.ANSIBLE_KNOWN_HOSTS }}

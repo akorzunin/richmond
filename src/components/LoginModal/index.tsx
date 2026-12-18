@@ -1,6 +1,4 @@
-'use client';
-
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
     Dialog,
     DialogClose,
@@ -23,21 +21,13 @@ interface LoginModalProps {
     onLoginSuccess: (userLogin: string) => void;
 }
 
-const LoginModal = ({
-    isOpen, onOpenChange, onSwitchToRegister, onLoginSuccess,
-}: LoginModalProps) => {
+const LoginModal = ({ isOpen, onOpenChange, onSwitchToRegister, onLoginSuccess }: LoginModalProps) => {
     const [showPassword, setShowPassword] = useState(false);
     const [showPasswordReset, setShowPasswordReset] = useState(false);
     const [login, setLogin] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const loginMutation = useLogin();
-
-    useEffect(() => {
-        setLogin('');
-        setPassword('');
-        setShowPasswordReset(false);
-    }, [isOpen]);
 
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -63,22 +53,18 @@ const LoginModal = ({
                         <DialogTitle className="text-2xl font-bold text-primary">
                             Вход в пушистое сообщество 🐱
                         </DialogTitle>
-                        <DialogDescription>
-                            Войдите, чтобы сохранять любимых котиков
-                        </DialogDescription>
+                        <DialogDescription>Войдите, чтобы сохранять любимых котиков</DialogDescription>
                     </DialogHeader>
 
                     <div className="flex flex-col gap-4 py-4">
-                        {error && (
-                            <p className="text-danger text-sm text-center">{error}</p>
-                        )}
+                        {error && <p className="text-danger text-sm text-center">{error}</p>}
                         <Input
                             autoFocus
                             label="Логин"
                             placeholder="Введите ваш логин"
                             value={login}
-                            onValueChange={setLogin}
-                            isRequired
+                            onChange={(event) => setLogin(event.target.value)}
+                            required
                         />
 
                         <Input
@@ -86,9 +72,9 @@ const LoginModal = ({
                             placeholder="Введите пароль"
                             type={showPassword ? 'text' : 'password'}
                             value={password}
-                            onValueChange={setPassword}
-                            isRequired
-                            endContent={(
+                            onChange={(event) => setPassword(event.target.value)}
+                            required
+                            suffix={
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
@@ -100,7 +86,7 @@ const LoginModal = ({
                                         <Eye className="w-4 h-4 text-foreground/40 hover:text-primary transition-colors" />
                                     )}
                                 </button>
-                            )}
+                            }
                         />
 
                         {!showPasswordReset && (
@@ -132,18 +118,14 @@ const LoginModal = ({
 
                     <DialogFooter className="gap-3">
                         <DialogClose asChild>
-                            <Button
-                                color="danger"
-                                variant="light"
-                                className="hover:bg-danger/10"
-                            >
+                            <Button variant="ghost" className="hover:bg-danger/10">
                                 Отмена
                             </Button>
                         </DialogClose>
                         <Button
-                            color="success"
+                            variant="success"
                             type="submit"
-                            isLoading={loginMutation.isPending}
+                            disabled={loginMutation.isPending}
                             className="shadow-md hover:shadow-lg transition-shadow"
                         >
                             {loginMutation.isPending ? 'Входим...' : 'Войти 🐾'}

@@ -1,0 +1,7 @@
+version: '3'
+
+tasks:
+    d:
+        desc: Start Vite against the cloud backend
+        cmds:
+            - pnpm dev

@@ -1,15 +1,11 @@
-'use client';
+const year = new Date().getFullYear();
 
-import React from 'react';
-import { usePathname } from 'next/navigation';
-
-const Footer = () => {
-    const pathname = usePathname();
+const Footer = ({ pathname }: { pathname: string }) => {
     if (pathname === '/neurocats') return null;
 
     return (
-    <footer
-        className="
+        <footer
+            className="
         mt-auto
         w-full
         bg-white/70 dark:bg-default-50
@@ -19,16 +15,9 @@ const Footer = () => {
         text-center
         px-6 py-8
       "
-    >
-        <div className="text-sm text-foreground/50">
-            ©
-            {' '}
-            {new Date().getFullYear()}
-            {' '}
-            Пушистик дня.
-            Все коты любимы ❤️
-        </div>
-    </footer>
+        >
+            <div className="text-sm text-foreground/50">© {year} Пушистик дня. Все коты любимы ❤️</div>
+        </footer>
     );
 };
 

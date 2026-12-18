@@ -4,7 +4,11 @@ import { getCatImageMetadataUrl, getCatMetadata } from './catMetadata.ts';
 
 test('uses the public file endpoint for social preview images', () => {
     assert.equal(
-        getCatImageMetadataUrl('https://api.example.com', 'cat/12/photo file.jpg', 'https://s3.example.com/fallback.jpg'),
+        getCatImageMetadataUrl(
+            'https://api.example.com',
+            'cat/12/photo file.jpg',
+            'https://s3.example.com/fallback.jpg',
+        ),
         'https://api.example.com/api/v1/file/cat/12/photo%20file.jpg?quality=preview',
     );
 });

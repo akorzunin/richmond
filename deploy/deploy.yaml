@@ -1,0 +1,53 @@
+- name: Deploy Richmond web to the workstation
+  hosts: remote_workstation
+  become: false
+  vars:
+      project_dir: /srv/deploy/richmond-web
+  tasks:
+      - name: Create frontend and static mount directories
+        become: true
+        ansible.builtin.file:
+            path: '{{ item }}'
+            state: directory
+            owner: '{{ ansible_user }}'
+            mode: '0755'
+        loop:
+            - '{{ project_dir }}'
+            - '{{ project_dir }}/dist'
+
+      - name: Install assets, HTML and the preview handler
+        ansible.builtin.unarchive:
+            src: richmond-web.tar.gz
+            dest: '{{ project_dir }}'
+
+      - name: Install preview service definition
+        ansible.builtin.copy:
+            src: compose.yaml
+            dest: '{{ project_dir }}/compose.yaml'
+            mode: '0644'
+
+      - name: Restart the preview handler with the new Vite shell
+        ansible.builtin.command:
+            cmd: docker compose up -d --force-recreate previews
+            chdir: '{{ project_dir }}'
+        changed_when: true
+
+      - name: Find a live cat for the deployment check
+        ansible.builtin.uri:
+            url: http://127.0.0.1:9902/api/v1/cat/of-week
+            status_code: [200, 404]
+        register: featured
+
+      - name: Check the preview HTML without JavaScript
+        ansible.builtin.uri:
+            url: 'http://127.0.0.1:9904/cats/{{ featured.json.catId | default(0) }}'
+            headers:
+                User-Agent: TelegramBot (like TwitterBot)
+            return_content: true
+            status_code: [200, 404]
+        register: preview_probe
+        until: >-
+            (featured.status == 404 and preview_probe.status == 404) or
+            (preview_probe.status == 200 and 'property="og:title"' in preview_probe.content)
+        retries: 10
+        delay: 2

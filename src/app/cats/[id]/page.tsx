@@ -1,26 +1,15 @@
-
-'use client';
-
-import React, { use, useEffect, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import {
-    Card,
-    Button,
-    Chip,
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
-} from '@/components/ui';
-import Link from 'next/link';
-import Image from 'next/image';
-import { notFound, useRouter } from 'next/navigation';
-import { differenceInMonths, differenceInYears } from 'date-fns';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Link, useNavigate, useParams } from '@tanstack/react-router';
+import NotFound from '@/app/not-found';
+import { getCatImageMetadataUrl, getCatMetadata } from '@/preview/catMetadata';
+import getCatAgeNote from '@/utils/getCatAgeNote';
 import { toast } from 'sonner';
-import {
-    Camera, Trash2, Pencil, ImagePlus, Share2, X,
-} from 'lucide-react';
+import { Camera, Trash2, Pencil, ImagePlus, Share2, X } from 'lucide-react';
 import AddPostModal, { MAX_FILE_SIZE, MAX_UPLOAD_SIZE } from '@/components/AddPostModal';
-import EditCatModal from '@/components/EditCatModal';
 import {
     Dialog,
     DialogContent,
@@ -33,12 +22,19 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import ViewPhotoModal from '@/components/ViewPhotoModal';
 import StatField from '@/components/StatField';
-import { PopoverClose } from '@/components/ui/popover';
+import { Popover, PopoverTrigger, PopoverContent, PopoverClose } from '@/components/ui/popover';
 import makeFirstCharUppercase from '@/utils/makeFirstCharUppercase';
 import { getCatShareData } from '@/utils/shareCat';
 import { auth } from '../../../lib/auth';
+import { ResponseError } from '@/client';
 import {
-    catApi, getImagePath, isGifImage, postApi, updatePostImages,
+    API_URL,
+    catApi,
+    getOriginalPhoto,
+    getImagePath,
+    isGifImage,
+    postApi,
+    updatePostImages,
 } from '../../../config';
 import {
     InternalApiCatCatResponse,
@@ -47,15 +43,12 @@ import {
     RichmondApiInternalApiFileutilFileMetadata,
 } from '../../../client/models';
 import { TyCat } from '../../../types';
-import {
-    catQueryKeys,
-    postQueryKeys,
-    useCat,
-    useCatPosts,
-} from '../../../hooks/useCatData';
+import { catQueryKeys, postQueryKeys, catQuery, postsQuery } from '../../../hooks/useCatData';
 import { useUser } from '@/hooks/useUser';
 
-const mapToTyCat = (cat: InternalApiCatCatResponse): TyCat => {
+const EditCatModal = lazy(() => import('@/components/EditCatModal'));
+
+const mapToTyCat = (cat: InternalApiCatCatResponse): TyCat & { imageUrl: string } => {
     const birthDate = cat.birthDate ? new Date(cat.birthDate) : new Date();
     const now = new Date();
     const age = cat.birthDate
@@ -70,18 +63,19 @@ const mapToTyCat = (cat: InternalApiCatCatResponse): TyCat => {
         weight: cat.weight ?? 0,
         breed: cat.breed ?? '',
         habits: cat.habits ? cat.habits.split(',').map((h: string) => h.trim()) : [],
-        // @ts-expect-error
-        description: cat.description,
+        description: cat.description ?? '',
+        imageUrl: getCatImageMetadataUrl(
+            API_URL,
+            cat.titlePhoto?.key,
+            getImagePath(cat.titlePhoto, 'preview'),
+        ),
         logo_path: getImagePath(cat.titlePhoto, 'preview'),
         logo_original_path: getImagePath(cat.titlePhoto, 'original'),
         gallery: cat.galleryPhotos?.map((photo) => getImagePath(photo, 'thumbnail')).filter(Boolean) ?? [],
-        gallery_original: cat.galleryPhotos?.map((photo) => getImagePath(photo, 'original')).filter(Boolean) ?? [],
+        gallery_original:
+            cat.galleryPhotos?.map((photo) => getImagePath(photo, 'original')).filter(Boolean) ?? [],
     };
 };
-
-interface CatPageProps {
-    params: Promise<{ id: string }>;
-}
 
 type PreviewImage = {
     src: string;
@@ -93,16 +87,16 @@ type PreviewImage = {
 
 type EditablePostPhoto =
     | {
-        kind: 'existing';
-        photo: RichmondApiInternalApiFileutilFileMetadata;
-        preview: string;
-        source: string;
-    }
+          kind: 'existing';
+          photo: RichmondApiInternalApiFileutilFileMetadata;
+          preview: string;
+          source: string;
+      }
     | {
-        kind: 'new';
-        file: File;
-        preview: string;
-    };
+          kind: 'new';
+          file: File;
+          preview: string;
+      };
 
 const revokePostPhotoPreviews = (photos: EditablePostPhoto[]) => {
     photos.forEach((photo) => {
@@ -111,22 +105,19 @@ const revokePostPhotoPreviews = (photos: EditablePostPhoto[]) => {
 };
 
 const getPostPhotoFile = async (photo: Extract<EditablePostPhoto, { kind: 'existing' }>, index: number) => {
-    if (!photo.source) throw new Error('Post photo URL is missing');
-
-    const response = await fetch(`/api/post-image?url=${encodeURIComponent(photo.source)}`);
-    if (!response.ok) throw new Error(`Post photo download failed: ${response.status}`);
-
-    const blob = await response.blob();
+    const blob = await getOriginalPhoto(photo.source, photo.photo.key);
     const filename = photo.photo.key?.split('/').pop() || `post-photo-${index + 1}.jpg`;
     return new File([blob], filename, { type: blob.type || photo.photo.type || 'image/jpeg' });
 };
 
 const getPostPreviewImages = (post: InternalApiPostPostResponse): PreviewImage[] => {
-    const photoUrls = (post.photos ?? []).map((photo) => ({
-        src: getImagePath(photo, 'original'),
-        thumbnailSrc: getImagePath(photo, 'thumbnail'),
-        isGif: isGifImage(photo),
-    })).filter((photo) => photo.src);
+    const photoUrls = (post.photos ?? [])
+        .map((photo) => ({
+            src: getImagePath(photo, 'original'),
+            thumbnailSrc: getImagePath(photo, 'thumbnail'),
+            isGif: isGifImage(photo),
+        }))
+        .filter((photo) => photo.src);
 
     return photoUrls.map((photo, index) => ({
         ...photo,
@@ -135,36 +126,30 @@ const getPostPreviewImages = (post: InternalApiPostPostResponse): PreviewImage[]
     }));
 };
 
-const getCatAgeDisplay = (birthDate?: string): string => {
-    if (!birthDate) {
-        return '—';
-    }
-    const date = new Date(birthDate);
-    const months = differenceInMonths(new Date(), date);
-    const years = differenceInYears(new Date(), date);
-    const remMonths = months - years * 12;
-
-    if (years < 1) {
-        return `${months} мес.`;
-    }
-    return remMonths > 0
-        ? `${years} г. ${remMonths} мес.`
-        : `${years} г.`;
-};
-
-const CatPage = ({ params }: CatPageProps) => {
-    const { id } = use(params);
-    const catId = parseInt(id, 10);
-    const catQuery = useCat(catId);
-    const postsQuery = useCatPosts(catId);
+const CatPage = () => {
+    const { id } = useParams({ from: '/cats/$id' });
+    const catId = Number(id);
+    const [activeTab, setActiveTab] = useState<'gallery' | 'posts'>('gallery');
+    const {
+        data: cat,
+        isPending: loading,
+        error,
+        refetch,
+    } = useQuery({ ...catQuery(catId), select: mapToTyCat });
+    const {
+        data: posts = [],
+        isPending: postsPending,
+        isError: postsError,
+    } = useQuery({
+        ...postsQuery,
+        enabled: activeTab === 'posts',
+        select: (response) => (response.posts ?? []).filter((post) => post.catId === String(catId)),
+    });
     const queryClient = useQueryClient();
-    const router = useRouter();
+    const navigate = useNavigate();
     const user = useUser();
-    const cat = catQuery.data ? mapToTyCat(catQuery.data) : null;
     const isAdmin = user.data?.userRoles?.includes('ADMIN');
     const isCatOwner = (cat && user.data && user.data.id === cat.ownerId) || isAdmin;
-    const loading = catQuery.isPending;
-    const posts = postsQuery.data ?? [];
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isAddPostModalOpen, setIsAddPostModalOpen] = useState(false);
     const [editingPost, setEditingPost] = useState<InternalApiPostPostResponse | null>(null);
@@ -181,19 +166,12 @@ const CatPage = ({ params }: CatPageProps) => {
     const [isPhotoOpen, setIsPhotoOpen] = useState(false);
     const [postPreviewImages, setPostPreviewImages] = useState<PreviewImage[]>([]);
     const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-    const [activeTab, setActiveTab] = useState<'gallery' | 'posts'>('gallery');
 
     useEffect(() => {
         postPhotosRef.current = postPhotos;
     }, [postPhotos]);
 
     useEffect(() => () => revokePostPhotoPreviews(postPhotosRef.current), []);
-
-    useEffect(() => {
-        if (cat) {
-            document.title = cat.name;
-        }
-    }, [cat]);
 
     const openImageModal = (index: number) => {
         setPostPreviewImages([]);
@@ -207,22 +185,22 @@ const CatPage = ({ params }: CatPageProps) => {
         setIsPhotoOpen(true);
     };
 
-    if (!Number.isInteger(catId)) {
-        notFound();
+    if (loading) {
+        return <div className="text-center text-xl py-20">Загружаем пушистика... 🐾</div>;
     }
 
-    if (loading) {
+    if (!cat) {
+        if (error instanceof ResponseError && error.response.status === 404) return <NotFound />;
         return (
-            <div className="text-center text-xl py-20">
-                Загружаем пушистика... 🐾
+            <div className="text-center py-20">
+                <p className="mb-4">Не удалось загрузить пушистика</p>
+                <Button onClick={() => refetch()}>Попробовать снова</Button>
             </div>
         );
     }
 
-    if (!cat) {
-        notFound();
-    }
-
+    const { imageUrl } = cat;
+    const metadata = getCatMetadata(cat.name, imageUrl);
     const hasGallery = cat.gallery.length > 0;
     const hasLogo = cat.logo_path !== '';
 
@@ -236,15 +214,25 @@ const CatPage = ({ params }: CatPageProps) => {
                 id: catId,
                 authorization: authHeader.Authorization,
             });
-            await queryClient.invalidateQueries({ queryKey: catQueryKeys.all });
-            router.replace('/cats');
+            await navigate({ to: '/cats', replace: true });
+            queryClient.removeQueries({ queryKey: catQueryKeys.detail(catId) });
+            await invalidateCatLists();
         } catch {
             toast.error('Не удалось удалить кота');
         }
     };
 
+    const invalidateCatLists = () =>
+        Promise.all([
+            queryClient.invalidateQueries({ queryKey: catQueryKeys.all }),
+            queryClient.invalidateQueries({ queryKey: catQueryKeys.ofWeek }),
+        ]);
+
     const handleCatUpdate = async () => {
-        await catQuery.refetch();
+        await Promise.all([
+            queryClient.invalidateQueries({ queryKey: catQueryKeys.detail(catId) }),
+            invalidateCatLists(),
+        ]);
     };
 
     const handleShareCat = async () => {
@@ -264,23 +252,31 @@ const CatPage = ({ params }: CatPageProps) => {
     };
 
     const handlePostCreated = (post: InternalApiPostPostResponse) => {
-        queryClient.setQueryData<InternalApiPostListPostsResponse>(postQueryKeys.all, (current) => ({
-            ...current,
-            posts: [post, ...(current?.posts ?? [])],
-        }));
+        queryClient.setQueryData<InternalApiPostListPostsResponse>(
+            postQueryKeys.all,
+            (current) =>
+                current && {
+                    ...current,
+                    posts: [post, ...(current.posts ?? [])],
+                },
+        );
         setActiveTab('posts');
     };
 
     const addPostPhotos = (files: File[]) => {
-        const invalidFile = files.find((file) => !file.type.startsWith('image/') || file.size > MAX_FILE_SIZE);
+        const invalidFile = files.find(
+            (file) => !file.type.startsWith('image/') || file.size > MAX_FILE_SIZE,
+        );
         if (invalidFile) {
             setPostError(`Файл ${invalidFile.name} должен быть изображением до 10 МБ`);
             return;
         }
 
-        const totalSize = postPhotos.reduce((total, photo) => total + (
-            photo.kind === 'new' ? photo.file.size : photo.photo.size ?? 0
-        ), 0) + files.reduce((total, file) => total + file.size, 0);
+        const totalSize =
+            postPhotos.reduce(
+                (total, photo) => total + (photo.kind === 'new' ? photo.file.size : (photo.photo.size ?? 0)),
+                0,
+            ) + files.reduce((total, file) => total + file.size, 0);
         if (totalSize > MAX_UPLOAD_SIZE) {
             setPostError('Общий размер фотографий не должен превышать 32 МБ');
             return;
@@ -316,8 +312,14 @@ const CatPage = ({ params }: CatPageProps) => {
             return (post.photos ?? []).map((photo) => ({
                 kind: 'existing' as const,
                 photo,
-                preview: getImagePath(photo, 'thumbnail') || getImagePath(photo, 'preview') || getImagePath(photo, 'original'),
-                source: getImagePath(photo, 'original') || getImagePath(photo, 'preview') || getImagePath(photo, 'thumbnail'),
+                preview:
+                    getImagePath(photo, 'thumbnail') ||
+                    getImagePath(photo, 'preview') ||
+                    getImagePath(photo, 'original'),
+                source:
+                    getImagePath(photo, 'original') ||
+                    getImagePath(photo, 'preview') ||
+                    getImagePath(photo, 'thumbnail'),
             }));
         });
         setPostPhotosChanged(false);
@@ -353,8 +355,8 @@ const CatPage = ({ params }: CatPageProps) => {
             return;
         }
 
-        const textChanged = postTitle.trim() !== (editingPost?.title ?? '')
-            || postBody.trim() !== (editingPost?.body ?? '');
+        const textChanged =
+            postTitle.trim() !== (editingPost?.title ?? '') || postBody.trim() !== (editingPost?.body ?? '');
         if (!textChanged && !postPhotosChanged) {
             closePostEditor();
             return;
@@ -370,9 +372,11 @@ const CatPage = ({ params }: CatPageProps) => {
             }
 
             const files = postPhotosChanged
-                ? await Promise.all(postPhotos.map((photo, index) => (
-                    photo.kind === 'new' ? photo.file : getPostPhotoFile(photo, index)
-                )))
+                ? await Promise.all(
+                      postPhotos.map((photo, index) =>
+                          photo.kind === 'new' ? photo.file : getPostPhotoFile(photo, index),
+                      ),
+                  )
                 : null;
             if (files) {
                 const totalSize = files.reduce((total, file) => total + file.size, 0);
@@ -398,19 +402,23 @@ const CatPage = ({ params }: CatPageProps) => {
                 updatedPost = await updatePostImages(postId, authorization.Authorization, files);
             }
 
-            queryClient.setQueryData<InternalApiPostListPostsResponse>(postQueryKeys.all, (current) => current && ({
-                ...current,
-                posts: current.posts?.map((post) => (
-                    post.postId === editingPost?.postId
-                        ? {
-                            ...post,
-                            title: updatedPost.title ?? postTitle.trim(),
-                            body: updatedPost.body ?? postBody.trim(),
-                            photos: updatedPost.photos ?? post.photos,
-                        }
-                        : post
-                )),
-            }));
+            queryClient.setQueryData<InternalApiPostListPostsResponse>(
+                postQueryKeys.all,
+                (current) =>
+                    current && {
+                        ...current,
+                        posts: current.posts?.map((post) =>
+                            post.postId === editingPost?.postId
+                                ? {
+                                      ...post,
+                                      title: updatedPost.title ?? postTitle.trim(),
+                                      body: updatedPost.body ?? postBody.trim(),
+                                      photos: updatedPost.photos ?? post.photos,
+                                  }
+                                : post,
+                        ),
+                    },
+            );
             closePostEditor();
         } catch (error) {
             console.error('Update post error:', error);
@@ -431,10 +439,14 @@ const CatPage = ({ params }: CatPageProps) => {
             }
 
             await postApi.apiV1PostIdDelete({ id: postId, authorization: authorization.Authorization });
-            queryClient.setQueryData<InternalApiPostListPostsResponse>(postQueryKeys.all, (current) => current && ({
-                ...current,
-                posts: current.posts?.filter((currentPost) => currentPost.postId !== post.postId),
-            }));
+            queryClient.setQueryData<InternalApiPostListPostsResponse>(
+                postQueryKeys.all,
+                (current) =>
+                    current && {
+                        ...current,
+                        posts: current.posts?.filter((currentPost) => currentPost.postId !== post.postId),
+                    },
+            );
         } catch (error) {
             console.error('Delete post error:', error);
             toast.error('Не удалось удалить запись. Попробуйте ещё раз');
@@ -445,16 +457,21 @@ const CatPage = ({ params }: CatPageProps) => {
 
     return (
         <div className="min-h-screen px-0 py-2 sm:px-1 sm:py-4">
+            <title>{metadata.title}</title>
+            <meta name="description" content={metadata.description} />
+            <meta property="og:title" content={metadata.title} />
+            <meta property="og:description" content={metadata.description} />
+            <meta property="og:type" content={metadata.openGraph.type} />
+            <meta name="twitter:card" content={metadata.twitter.card} />
+            {imageUrl && <meta property="og:image" content={imageUrl} />}
             <div className="max-w-6xl mx-auto">
-                <Link href="/cats">
-                    <Button color="primary" variant="shadow" className="mb-4 ml-4">
-                        ← Назад ко всем пушистикам
-                    </Button>
-                </Link>
+                <Button asChild className="mb-4 ml-4">
+                    <Link to="/cats">← Назад ко всем пушистикам</Link>
+                </Button>
 
                 <Card className="flex flex-col items-center gap-3 p-2 mb-6 shadow-xl rounded-2xl bg-white/70 dark:bg-default-50 backdrop-blur-md border border-default-200 dark:border-default-100 sm:items-start sm:flex-row sm:gap-4 sm:p-4 sm:mb-8">
                     {hasLogo ? (
-                        <Image
+                        <img
                             src={cat.logo_path}
                             className="w-full max-w-[25rem] aspect-square rounded-xl object-cover shadow-lg transition-opacity hover:opacity-90 sm:w-100 sm:h-100"
                             width={400}
@@ -468,9 +485,7 @@ const CatPage = ({ params }: CatPageProps) => {
                     ) : (
                         <div className="shadow-lg rounded-xl w-full h-100 bg-default-100 dark:bg-default-200 flex flex-col items-center justify-center gap-4 border-2 border-dashed border-default-300 dark:border-default-100">
                             <Camera size={64} className="text-default-400" />
-                            <p className="text-default-500 text-lg font-medium">
-                                Нет главного фото
-                            </p>
+                            <p className="text-default-500 text-lg font-medium">Нет главного фото</p>
                             <p className="text-default-400 text-sm">
                                 Пушистик пока не загрузил свою фотографию 😿
                             </p>
@@ -483,8 +498,7 @@ const CatPage = ({ params }: CatPageProps) => {
                             </h1>
                             <div className="flex flex-nowrap gap-2">
                                 <Button
-                                    color="secondary"
-                                    variant="solid"
+                                    variant="secondary"
                                     className="p-2 min-w-10"
                                     onClick={handleShareCat}
                                     aria-label={`Поделиться пушистиком ${cat.name}`}
@@ -494,8 +508,7 @@ const CatPage = ({ params }: CatPageProps) => {
                                 {isCatOwner && (
                                     <>
                                         <Button
-                                            color="success"
-                                            variant="solid"
+                                            variant="success"
                                             className="p-2 min-w-10"
                                             onClick={() => setIsAddPostModalOpen(true)}
                                             aria-label="Добавить запись"
@@ -503,8 +516,6 @@ const CatPage = ({ params }: CatPageProps) => {
                                             <ImagePlus size={20} />
                                         </Button>
                                         <Button
-                                            color="primary"
-                                            variant="solid"
                                             className="p-2 min-w-10"
                                             onClick={() => setIsEditModalOpen(true)}
                                             aria-label="Редактировать кота"
@@ -513,22 +524,25 @@ const CatPage = ({ params }: CatPageProps) => {
                                         </Button>
                                         <Popover>
                                             <PopoverTrigger asChild>
-                                                <Button color="danger" variant="solid" className="p-2 min-w-10" aria-label="Удалить запись">
+                                                <Button
+                                                    variant="destructive"
+                                                    className="p-2 min-w-10"
+                                                    aria-label="Удалить запись"
+                                                >
                                                     <Trash2 size={20} />
                                                 </Button>
                                             </PopoverTrigger>
                                             <PopoverContent className="p-4 w-50">
                                                 <p className="mb-3 text-sm">Удалить пушистика?</p>
-                                            <div className="flex justify-end gap-2">
+                                                <div className="flex justify-end gap-2">
                                                     <PopoverClose asChild>
-                                                        <Button size="sm" variant="bordered" color="primary">
+                                                        <Button variant="outline" size="sm">
                                                             Нет
                                                         </Button>
                                                     </PopoverClose>
                                                     <Button
+                                                        variant="destructive"
                                                         size="sm"
-                                                        variant="bordered"
-                                                        color="danger"
                                                         onClick={removeCat}
                                                     >
                                                         Да
@@ -537,13 +551,12 @@ const CatPage = ({ params }: CatPageProps) => {
                                             </PopoverContent>
                                         </Popover>
                                     </>
-                                )
-                                }
+                                )}
                             </div>
                         </div>
                         <div className="flex flex-wrap items-stretch gap-3">
                             <StatField label="Возраст" color="primary">
-                                <span>{getCatAgeDisplay(cat.birthDate)}</span>
+                                <span>{cat.birthDate ? getCatAgeNote(cat.birthDate) : '—'}</span>
                             </StatField>
 
                             <StatField label="Вес" color="danger">
@@ -554,21 +567,22 @@ const CatPage = ({ params }: CatPageProps) => {
                                 <span>{cat.breed}</span>
                             </StatField>
                         </div>
-                        <p className="text-foreground/70 mt-4 mb-4">{cat.description || `Пушистик ${cat.name} пока не добавил описание, может быть ему дать вкусняшку, чтобы он рассказал о себе?`}</p>
+                        <p className="text-foreground/70 mt-4 mb-4">
+                            {cat.description ||
+                                `Пушистик ${cat.name} пока не добавил описание, может быть ему дать вкусняшку, чтобы он рассказал о себе?`}
+                        </p>
                         <div className="space-y-3">
                             <p className="font-semibold text-foreground flex items-center justify-start gap-2">
                                 🌟 Любимые привычки
                             </p>
                             <div className="flex flex-wrap gap-2">
-                                {cat.habits.length ? cat.habits.map((habit, i) => (
-                                    <Chip
-                                        key={habit.toLocaleLowerCase('ru-RU') + i}
-                                        variant="flat"
-                                        color="primary"
-                                    >   
-                                        {`${makeFirstCharUppercase(habit)}`}
-                                    </Chip>
-                                )) : (
+                                {cat.habits.length ? (
+                                    cat.habits.map((habit, i) => (
+                                        <Badge key={habit.toLocaleLowerCase('ru-RU') + i}>
+                                            {`${makeFirstCharUppercase(habit)}`}
+                                        </Badge>
+                                    ))
+                                ) : (
                                     <p className="text-sm text-foreground/60">Пока нет привычек</p>
                                 )}
                             </div>
@@ -606,171 +620,194 @@ const CatPage = ({ params }: CatPageProps) => {
                 </div>
 
                 {activeTab === 'gallery' ? (
-                    <div id="gallery-panel" role="tabpanel" aria-labelledby="gallery-tab" className="bg-white/70 dark:bg-default-50 backdrop-blur-md rounded-2xl py-6 px-1 shadow-xl border border-default-200 dark:border-default-100">
-                    <h2 className="text-2xl font-bold text-center mb-6 text-primary">
-                        Галерея
-                        {' '}
-                        {cat.name}
-                        {' '}
-                        🐾
-                    </h2>
+                    <div
+                        id="gallery-panel"
+                        role="tabpanel"
+                        aria-labelledby="gallery-tab"
+                        className="bg-white/70 dark:bg-default-50 backdrop-blur-md rounded-2xl py-6 px-1 shadow-xl border border-default-200 dark:border-default-100"
+                    >
+                        <h2 className="text-2xl font-bold text-center mb-6 text-primary">
+                            Галерея {cat.name} 🐾
+                        </h2>
 
-                    {hasGallery ? (
-                        <div className="columns-2 sm:columns-2 md:columns-3 lg:columns-4 gap-1">
-                            {cat.gallery.map((image, index) => (
-                                <div key={image} className="break-inside-avoid mb-1">
-                                    <button
-                                        type="button"
-                                        onClick={() => openImageModal(index + 1)}
-                                        className="w-full cursor-pointer"
-                                    >
-                                        <img
-                                            alt={`${cat.name} фото ${index + 1}`}
-                                            src={image}
-                                            width={480}
-                                            loading="lazy"
-                                            decoding="async"
-                                            className="w-full rounded-xl hover:scale-[1.02] transition-transform duration-200"
-                                        />
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="flex flex-col items-center justify-center py-16 px-4">
-                            <div className="bg-default-100 dark:bg-default-200 rounded-2xl p-8 max-w-md w-full text-center border-2 border-dashed border-default-300 dark:border-default-100">
-                                <Camera size={80} className="text-default-400 mx-auto mb-4" />
-                                <h3 className="text-xl font-bold text-default-600 mb-2">
-                                    Галерея пуста
-                                </h3>
-                                <p className="text-default-500 mb-4">
-                                    {cat.name}
-                                    {' '}
-                                    ещё не загрузил ни одной фотографии в галерею
-                                </p>
-                                <div className="flex flex-col gap-2 text-sm text-default-400">
-                                    <p>🐱 Пушистик стесняется фотокамеры</p>
-                                    <p>📸 Фотограф ещё не добрался до котика</p>
-                                    <p>😴 Кот спит и не позирует</p>
-                                </div>
-                                <div className="mt-6">
-                                    <Button
-                                        color="primary"
-                                        variant="shadow"
-                                        startContent={<Camera size={18} />}
-                                        onClick={() => setIsAddPostModalOpen(true)}
-                                    >
-                                        Добавить фото пушистика
-                                    </Button>
+                        {hasGallery ? (
+                            <div className="columns-2 sm:columns-2 md:columns-3 lg:columns-4 gap-1">
+                                {cat.gallery.map((image, index) => (
+                                    <div key={image} className="break-inside-avoid mb-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => openImageModal(index + 1)}
+                                            className="w-full cursor-pointer"
+                                        >
+                                            <img
+                                                alt={`${cat.name} фото ${index + 1}`}
+                                                src={image}
+                                                width={480}
+                                                loading="lazy"
+                                                decoding="async"
+                                                className="w-full rounded-xl hover:scale-[1.02] transition-transform duration-200"
+                                            />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <div className="flex flex-col items-center justify-center py-16 px-4">
+                                <div className="bg-default-100 dark:bg-default-200 rounded-2xl p-8 max-w-md w-full text-center border-2 border-dashed border-default-300 dark:border-default-100">
+                                    <Camera size={80} className="text-default-400 mx-auto mb-4" />
+                                    <h3 className="text-xl font-bold text-default-600 mb-2">Галерея пуста</h3>
+                                    <p className="text-default-500 mb-4">
+                                        {cat.name} ещё не загрузил ни одной фотографии в галерею
+                                    </p>
+                                    <div className="flex flex-col gap-2 text-sm text-default-400">
+                                        <p>🐱 Пушистик стесняется фотокамеры</p>
+                                        <p>📸 Фотограф ещё не добрался до котика</p>
+                                        <p>😴 Кот спит и не позирует</p>
+                                    </div>
+                                    <div className="mt-6">
+                                        <Button onClick={() => setIsAddPostModalOpen(true)}>
+                                            <Camera size={18} />
+                                            Добавить фото пушистика
+                                        </Button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    )}
-                    </div>
-                ) : (
-                <section id="posts-panel" role="tabpanel" aria-labelledby="posts-tab" className="rounded-2xl border border-default-200 bg-white/70 p-4 shadow-xl backdrop-blur-md dark:border-default-100 dark:bg-default-50 sm:p-6">
-                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                        <h2 className="text-2xl font-bold text-primary">
-                            Записи о
-                            {' '}
-                            {cat.name}
-                        </h2>
-                        {isCatOwner && (
-                            <Button
-                                color="success"
-                                variant="shadow"
-                                startContent={<ImagePlus size={18} />}
-                                onClick={() => setIsAddPostModalOpen(true)}
-                            >
-                                Создать новый пост
-                            </Button>
                         )}
                     </div>
+                ) : (
+                    <section
+                        id="posts-panel"
+                        role="tabpanel"
+                        aria-labelledby="posts-tab"
+                        className="rounded-2xl border border-default-200 bg-white/70 p-4 shadow-xl backdrop-blur-md dark:border-default-100 dark:bg-default-50 sm:p-6"
+                    >
+                        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                            <h2 className="text-2xl font-bold text-primary">Записи о {cat.name}</h2>
+                            {isCatOwner && (
+                                <Button variant="success" onClick={() => setIsAddPostModalOpen(true)}>
+                                    <ImagePlus size={18} />
+                                    Создать новый пост
+                                </Button>
+                            )}
+                        </div>
 
-                    {postsQuery.isPending ? (
-                        <p className="py-8 text-center text-foreground/60">Загружаем записи...</p>
-                    ) : postsQuery.isError && !postsQuery.data ? (
-                        <p role="alert" className="py-8 text-center text-danger">Не удалось загрузить посты</p>
-                    ) : posts.length ? (
-                        <div className="space-y-4">
-                            {posts.map((post) => (
-                                <Card key={post.postId} className="bg-background/80">
-                                    <div className="flex items-start justify-between gap-4">
-                                        <div className="flex flex-nowrap gap-4 items-center">
-                                            {post.createdAt && (
-                                                <p className="text-sm font-semibold p-2 border-r-1 border-b-1">
-                                                    {new Date(post.createdAt).toLocaleDateString('ru-RU')}
+                        {postsPending ? (
+                            <p className="py-8 text-center text-foreground/60">Загружаем записи...</p>
+                        ) : postsError && !posts.length ? (
+                            <p role="alert" className="py-8 text-center text-danger">
+                                Не удалось загрузить посты
+                            </p>
+                        ) : posts.length ? (
+                            <div className="space-y-4">
+                                {posts.map((post) => (
+                                    <Card key={post.postId} className="bg-background/80">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div className="flex flex-nowrap gap-4 items-center">
+                                                {post.createdAt && (
+                                                    <p className="text-sm font-semibold p-2 border-r-1 border-b-1">
+                                                        {new Date(post.createdAt).toLocaleDateString('ru-RU')}
+                                                    </p>
+                                                )}
+                                                <h3 className="text-lg font-semibold">{post.title}</h3>
+                                            </div>
+                                            {isCatOwner && (
+                                                <div className="flex shrink-0 items-center gap-2 p-2 pb-0">
+                                                    <Button
+                                                        size="sm"
+                                                        className="p-2 min-w-10"
+                                                        aria-label="Редактировать запись"
+                                                        onClick={() => openPostEditor(post)}
+                                                        disabled={deletingPostId !== null}
+                                                    >
+                                                        <Pencil size={16} />
+                                                    </Button>
+                                                    <Popover>
+                                                        <PopoverTrigger asChild>
+                                                            <Button
+                                                                variant="destructive"
+                                                                size="sm"
+                                                                className="p-2 min-w-10"
+                                                                aria-label="Удалить запись"
+                                                            >
+                                                                <Trash2 size={16} />
+                                                            </Button>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent className="p-4 w-50">
+                                                            <p className="mb-3">Удалить эту запись?</p>
+                                                            <div className="flex gap-2 justify-end">
+                                                                <PopoverClose asChild>
+                                                                    <Button variant="outline" size="sm">
+                                                                        Нет
+                                                                    </Button>
+                                                                </PopoverClose>
+                                                                <Button
+                                                                    variant="destructive"
+                                                                    size="sm"
+                                                                    onClick={() => deletePost(post)}
+                                                                >
+                                                                    Да
+                                                                </Button>
+                                                            </div>
+                                                        </PopoverContent>
+                                                    </Popover>
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="p-2 pt-0">
+                                            {post.body && (
+                                                <p className="mt-2 whitespace-pre-wrap text-foreground/75">
+                                                    {post.body}
                                                 </p>
                                             )}
-                                            <h3 className="text-lg font-semibold">{post.title}</h3>
+                                            {post.photos?.length
+                                                ? (() => {
+                                                      const postImages = getPostPreviewImages(post);
+                                                      return (
+                                                          postImages.length > 0 && (
+                                                              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                                                                  {postImages.map((photo, index) => (
+                                                                      <div
+                                                                          key={`${photo.src}-${index}`}
+                                                                          className="relative overflow-hidden rounded-lg"
+                                                                      >
+                                                                          <img
+                                                                              onClick={() =>
+                                                                                  openPostImageModal(
+                                                                                      postImages,
+                                                                                      index,
+                                                                                  )
+                                                                              }
+                                                                              src={
+                                                                                  photo.thumbnailSrc ||
+                                                                                  photo.src
+                                                                              }
+                                                                              alt={photo.alt}
+                                                                              width={480}
+                                                                              height={480}
+                                                                              loading="lazy"
+                                                                              decoding="async"
+                                                                              className="size-full cursor-pointer object-cover transition-transform duration-300 hover:scale-105"
+                                                                          />
+                                                                          {photo.isGif && (
+                                                                              <span className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/65 px-2 py-1 text-xs font-semibold tracking-wide text-white shadow-sm">
+                                                                                  GIF
+                                                                              </span>
+                                                                          )}
+                                                                      </div>
+                                                                  ))}
+                                                              </div>
+                                                          )
+                                                      );
+                                                  })()
+                                                : null}
                                         </div>
-                                        {isCatOwner && (
-                                            <div className="flex shrink-0 items-center gap-2 p-2 pb-0">
-                                                <Button
-                                                    color="primary"
-                                                    variant="shadow"
-                                                    size="sm"
-                                                    className="p-2 min-w-10"
-                                                    aria-label="Редактировать запись"
-                                                    onClick={() => openPostEditor(post)}
-                                                    isDisabled={deletingPostId !== null}
-                                                >
-                                                    <Pencil size={16} />
-                                                </Button>
-                                                <Popover>
-                                                    <PopoverTrigger asChild>
-                                                        <Button color="danger" variant="shadow" size="sm" className="p-2 min-w-10" aria-label="Удалить запись">
-                                                            <Trash2 size={16} />
-                                                        </Button>
-                                                    </PopoverTrigger>
-                                                    <PopoverContent className="p-4 w-50">
-                                                        <p className="mb-3">Удалить эту запись?</p>
-                                                        <div className="flex gap-2 justify-end">
-                                                            <PopoverClose asChild>
-                                                                <Button size="sm" variant="bordered" color="primary">Нет</Button>
-                                                            </PopoverClose>
-                                                            <Button size="sm" variant="bordered" color="danger" onClick={() => deletePost(post)}>Да</Button>
-                                                        </div>
-                                                    </PopoverContent>
-                                                </Popover>
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="p-2 pt-0">
-                                        {post.body && <p className="mt-2 whitespace-pre-wrap text-foreground/75">{post.body}</p>}
-                                        {post.photos?.length ? (() => {
-                                            const postImages = getPostPreviewImages(post);
-                                            return postImages.length > 0 && (
-                                                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-                                                    {postImages.map((photo, index) => (
-                                                        <div key={`${photo.src}-${index}`} className="relative overflow-hidden rounded-lg">
-                                                        <Image
-                                                            onClick={() => openPostImageModal(postImages, index)}
-                                                                src={photo.thumbnailSrc || photo.src}
-                                                                alt={photo.alt}
-                                                                width={480}
-                                                                height={480}
-                                                                loading="lazy"
-                                                                decoding="async"
-                                                                unoptimized={photo.isGif}
-                                                                className="size-full cursor-pointer object-cover transition-transform duration-300 hover:scale-105"
-                                                        />
-                                                        {photo.isGif && (
-                                                            <span className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/65 px-2 py-1 text-xs font-semibold tracking-wide text-white shadow-sm">GIF</span>
-                                                        )}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            );
-                                        })() : null}
-                                    </div>
-                                </Card>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="py-8 text-center text-foreground/60">Пока что тут пусто...</p>
-                    )}
-                </section>
+                                    </Card>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="py-8 text-center text-foreground/60">Пока что тут пусто...</p>
+                        )}
+                    </section>
                 )}
 
                 <AddPostModal
@@ -780,49 +817,60 @@ const CatPage = ({ params }: CatPageProps) => {
                     onClose={() => setIsAddPostModalOpen(false)}
                     onCreated={handlePostCreated}
                 />
-                <Dialog open={!!editingPost} onOpenChange={(open) => { if (!open) closePostEditor(); }}>
+                <Dialog
+                    open={!!editingPost}
+                    onOpenChange={(open) => {
+                        if (!open) closePostEditor();
+                    }}
+                >
                     <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
                         <form onSubmit={updatePost} className="space-y-5">
                             <DialogHeader>
-                                <DialogTitle className="text-2xl text-primary">Редактировать запись</DialogTitle>
+                                <DialogTitle className="text-2xl text-primary">
+                                    Редактировать запись
+                                </DialogTitle>
                                 <DialogDescription>Измените заголовок или текст записи</DialogDescription>
                             </DialogHeader>
                             <Input
                                 label="Заголовок *"
                                 value={postTitle}
-                                onValueChange={(value) => { setPostTitle(value); setPostError(''); }}
+                                onChange={(event) => {
+                                    setPostTitle(event.target.value);
+                                    setPostError('');
+                                }}
                                 maxLength={200}
-                                isRequired
+                                required
                                 autoFocus
                             />
                             <Textarea
                                 label="Текст"
                                 value={postBody}
-                                onChange={(event) => { setPostBody(event.target.value); setPostError(''); }}
+                                onChange={(event) => {
+                                    setPostBody(event.target.value);
+                                    setPostError('');
+                                }}
                                 maxLength={5000}
-                                minRows={4}
+                                rows={4}
                             />
                             <div className="space-y-3">
                                 <p className="text-sm font-medium text-foreground/80">Фотографии</p>
                                 <div className="flex flex-wrap gap-2">
                                     <Button
-                                        color="primary"
-                                        variant="flat"
+                                        variant="soft"
                                         type="button"
-                                        startContent={<Camera size={18} />}
                                         onClick={() => postCameraInputRef.current?.click()}
-                                        isDisabled={isPostSaving}
+                                        disabled={isPostSaving}
                                     >
+                                        <Camera size={18} />
                                         Снять фото
                                     </Button>
                                     <Button
-                                        color="secondary"
-                                        variant="flat"
+                                        variant="soft-secondary"
                                         type="button"
-                                        startContent={<ImagePlus size={18} />}
                                         onClick={() => postPhotoInputRef.current?.click()}
-                                        isDisabled={isPostSaving}
+                                        disabled={isPostSaving}
                                     >
+                                        <ImagePlus size={18} />
                                         Добавить фото
                                     </Button>
                                 </div>
@@ -871,10 +919,19 @@ const CatPage = ({ params }: CatPageProps) => {
                                     </div>
                                 )}
                             </div>
-                            {postError && <p role="alert" className="rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700">{postError}</p>}
+                            {postError && (
+                                <p
+                                    role="alert"
+                                    className="rounded-lg border border-danger-200 bg-danger-50 px-4 py-3 text-sm text-danger-700"
+                                >
+                                    {postError}
+                                </p>
+                            )}
                             <DialogFooter>
-                                <Button color="default" variant="flat" type="button" onClick={closePostEditor}>Отмена</Button>
-                                <Button color="primary" type="submit" isLoading={isPostSaving}>
+                                <Button variant="muted" type="button" onClick={closePostEditor}>
+                                    Отмена
+                                </Button>
+                                <Button type="submit" disabled={isPostSaving}>
                                     {isPostSaving ? 'Сохраняем...' : 'Сохранить'}
                                 </Button>
                             </DialogFooter>
@@ -890,12 +947,16 @@ const CatPage = ({ params }: CatPageProps) => {
                     setSelectedImageIndex={setSelectedImageIndex}
                     images={postPreviewImages}
                 />
-                <EditCatModal
-                    cat={cat}
-                    isOpen={isEditModalOpen}
-                    onClose={() => setIsEditModalOpen(false)}
-                    onUpdate={handleCatUpdate}
-                />
+                {isEditModalOpen && (
+                    <Suspense fallback={null}>
+                        <EditCatModal
+                            cat={cat}
+                            isOpen={isEditModalOpen}
+                            onClose={() => setIsEditModalOpen(false)}
+                            onUpdate={handleCatUpdate}
+                        />
+                    </Suspense>
+                )}
             </div>
         </div>
     );

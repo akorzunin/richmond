@@ -1,26 +1,20 @@
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const test = require('node:test');
-const vm = require('node:vm');
-const React = require('react');
-const { renderToStaticMarkup } = require('react-dom/server');
-const ts = require('typescript');
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 
-function renderFooter(pathname) {
-    const source = fs.readFileSync(path.join(__dirname, 'index.tsx'), 'utf8');
-    const code = ts.transpileModule(source, {
-        compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
-    }).outputText;
-    const exports = {};
-    vm.runInNewContext(code, {
-        exports,
-        require: (id) => (id === 'next/navigation' ? { usePathname: () => pathname } : require(id)),
+test('hides the footer on neurocats and keeps it on other pages', async (t) => {
+    const server = await createServer({
+        configFile: false,
+        optimizeDeps: { noDiscovery: true },
+        server: { middlewareMode: true, watch: null, ws: false },
     });
-    return renderToStaticMarkup(React.createElement(exports.default));
-}
-
-test('hides the footer on neurocats and keeps it on other pages', () => {
-    assert.equal(renderFooter('/neurocats'), '');
-    assert.match(renderFooter('/cats'), /<footer/);
+    t.after(() => server.close());
+    const { default: Footer } = (await server.ssrLoadModule(
+        '/src/components/Footer/index.tsx',
+    )) as typeof import('./index');
+    const render = (pathname: string) => renderToStaticMarkup(createElement(Footer, { pathname }));
+    assert.equal(render('/neurocats'), '');
+    assert.match(render('/cats'), /<footer/);
 });

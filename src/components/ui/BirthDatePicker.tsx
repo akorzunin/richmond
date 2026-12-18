@@ -1,6 +1,4 @@
-'use client';
-
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import DatePicker, { registerLocale } from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { ru } from 'date-fns/locale';
@@ -15,6 +13,7 @@ interface BirthDatePickerProps {
 }
 
 const BirthDatePicker = ({ selected, onSelect }: BirthDatePickerProps) => {
+    const [today] = useState(() => new Date());
     const pickerRef = useRef<DatePicker>(null);
 
     return (
@@ -25,28 +24,25 @@ const BirthDatePicker = ({ selected, onSelect }: BirthDatePickerProps) => {
                 onChange={(date: Date | null) => onSelect(date ?? undefined)}
                 locale="ru"
                 dateFormat="dd.MM.yyyy"
-                maxDate={new Date()}
+                maxDate={today}
                 minDate={new Date(1990, 0)}
                 showMonthDropdown
                 showYearDropdown
                 dropdownMode="select"
                 yearDropdownItemNumber={40}
                 scrollableYearDropdown
-                customInput={(
+                customInput={
                     <Button
-                        variant="bordered"
-                        color="default"
+                        variant="outline"
                         className="w-full justify-start text-left font-normal h-10"
                         type="button"
                     >
                         <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
                         <span className="truncate">
-                            {selected
-                                ? selected.toLocaleDateString('ru-RU')
-                                : 'Выберите дату'}
+                            {selected ? selected.toLocaleDateString('ru-RU') : 'Выберите дату'}
                         </span>
                     </Button>
-                )}
+                }
                 popperClassName="z-[100]"
                 calendarClassName="custom-datepicker"
                 wrapperClassName="w-full"

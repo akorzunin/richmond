@@ -1,5 +1,3 @@
-'use client';
-
 import * as React from 'react';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { cn } from '@/lib/utils';
@@ -36,9 +34,7 @@ interface TipProps {
     children: React.ReactNode;
 }
 
-const Tip = ({
-    content, side = 'top', align, className, children,
-}: TipProps) => (
+const Tip = ({ content, side = 'top', align, className, children }: TipProps) => (
     <Tooltip>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
         <TooltipContent side={side} align={align} className={className}>
@@ -47,6 +43,4 @@ const Tip = ({
     </Tooltip>
 );
 
-export {
-    Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, Tip,
-};
+export { TooltipProvider, Tip };

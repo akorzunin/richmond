@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#7828c8" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Пушистик дня" />
+        <link rel="icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <script>
+            const prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+            let dark = prefersDark;
+            try {
+                const theme = localStorage.getItem('theme');
+                dark = theme === 'dark' || (theme !== 'light' && prefersDark);
+            } catch {}
+            document.documentElement.classList.toggle('dark', dark);
+        </script>
+    </head>
+    <body class="bg-background text-foreground">
+        <div id="root" class="flex min-h-screen flex-col"></div>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>

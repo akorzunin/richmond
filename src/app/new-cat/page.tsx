@@ -1,18 +1,10 @@
-
-'use client';
-
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
-import {
-    Card,
-    CardHeader,
-    CardContent,
-    CardFooter,
-    Button,
-    Input,
-    Textarea,
-} from '@/components/ui';
+import { useNavigate } from '@tanstack/react-router';
+import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { catApi } from '../../config';
 import { auth } from '../../lib/auth';
 import { InternalApiCatCreateCatRequest } from '../../client';
@@ -20,7 +12,8 @@ import { catQueryKeys } from '../../hooks/useCatData';
 import { getGalleryPhotoError } from './galleryValidation';
 
 const NewCat = () => {
-    const router = useRouter();
+    const navigate = useNavigate();
+    const pawIcon = `${import.meta.env.BASE_URL}lapka.svg`;
     const queryClient = useQueryClient();
     const [formData, setFormData] = useState({
         name: '',
@@ -37,6 +30,13 @@ const NewCat = () => {
     const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const titlePhotoInputRef = useRef<HTMLInputElement>(null);
     const galleryPhotosInputRef = useRef<HTMLInputElement>(null);
+
+    const previews = useRef<string[]>([]);
+    useEffect(() => {
+        previews.current = galleryPhotos.map((photo) => photo.preview);
+        if (titlePhoto) previews.current.push(titlePhoto.preview);
+    }, [titlePhoto, galleryPhotos]);
+    useEffect(() => () => previews.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -57,6 +57,7 @@ const NewCat = () => {
             return;
         }
 
+        if (titlePhoto) URL.revokeObjectURL(titlePhoto.preview);
         setTitlePhoto({
             file,
             preview: URL.createObjectURL(file),
@@ -119,6 +120,7 @@ const NewCat = () => {
             habits: '',
             description: '',
         });
+        previews.current.forEach((url) => URL.revokeObjectURL(url));
         setTitlePhoto(null);
         setGalleryPhotos([]);
         setError('');
@@ -189,7 +191,6 @@ const NewCat = () => {
                 weight: parseFloat(formData.weight),
                 breed: formData.breed.trim(),
                 habits: formData.habits,
-                // @ts-ignore
                 description: formData.description,
             };
 
@@ -208,8 +209,7 @@ const NewCat = () => {
                 console.info('New cat created', result);
                 clearForm();
                 await queryClient.invalidateQueries({ queryKey: catQueryKeys.all });
-                router.push('/cats');
-                router.refresh();
+                await navigate({ to: '/cats' });
             } else {
                 setError('Ошибка при сохранении');
             }
@@ -234,9 +234,9 @@ const NewCat = () => {
             <Card className="max-w-2xl w-full shadow-xl rounded-2xl bg-white/70 dark:bg-default-50 backdrop-blur-md border border-default-200 dark:border-default-100">
                 <CardHeader className="flex flex-col items-center gap-2 py-6">
                     <div className="flex items-center gap-3">
-                        <img src="/lapka.svg" width={16} height={16} alt="Лапка" />
+                        <img src={pawIcon} width={16} height={16} alt="Лапка" />
                         <h1 className="text-3xl font-bold text-primary">Добавить нового пушистика</h1>
-                        <img src="/lapka.svg" width={16} height={16} alt="Лапка" />
+                        <img src={pawIcon} width={16} height={16} alt="Лапка" />
                     </div>
                     <p className="text-foreground/70 text-center">Заполните информацию о вашем любимце</p>
                 </CardHeader>
@@ -251,7 +251,6 @@ const NewCat = () => {
                                 value={formData.name}
                                 onChange={handleInputChange}
                                 required
-                                isInvalid={!!fieldErrors.name}
                                 errorMessage={fieldErrors.name}
                             />
                             <Input
@@ -264,7 +263,6 @@ const NewCat = () => {
                                 required
                                 min="0"
                                 max="30"
-                                isInvalid={!!fieldErrors.age}
                                 errorMessage={fieldErrors.age}
                             />
                             <Input
@@ -278,7 +276,6 @@ const NewCat = () => {
                                 required
                                 min="0"
                                 max="20"
-                                isInvalid={!!fieldErrors.weight}
                                 errorMessage={fieldErrors.weight}
                             />
                             <Input
@@ -288,7 +285,6 @@ const NewCat = () => {
                                 onChange={handleInputChange}
                                 required
                                 placeholder="Например: Британская, Сиамская..."
-                                isInvalid={!!fieldErrors.breed}
                                 errorMessage={fieldErrors.breed}
                             />
                         </div>
@@ -300,8 +296,7 @@ const NewCat = () => {
                             onChange={handleInputChange}
                             required
                             placeholder="Расскажите о характере и особенностях вашего пушистика..."
-                            minRows={3}
-                            isInvalid={!!fieldErrors.description}
+                            rows={3}
                             errorMessage={fieldErrors.description}
                         />
 
@@ -312,19 +307,15 @@ const NewCat = () => {
                             onChange={handleInputChange}
                             required
                             placeholder="Перечислите привычки через запятую (например: Мурлыкать, Играть, Спать...)"
-                            minRows={2}
-                            isInvalid={!!fieldErrors.habits}
+                            rows={2}
                             errorMessage={fieldErrors.habits}
                         />
 
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <label className="text-sm font-medium text-foreground">
-                                    Главное фото *
-                                </label>
+                                <label className="text-sm font-medium text-foreground">Главное фото *</label>
                                 <Button
-                                    color="primary"
-                                    variant="flat"
+                                    variant="soft"
                                     size="sm"
                                     onClick={triggerTitlePhotoInput}
                                     type="button"
@@ -357,19 +348,14 @@ const NewCat = () => {
                                             alt="Главное фото"
                                         />
                                         <Button
-                                            color="danger"
-                                            size="sm"
-                                            isIconOnly
+                                            variant="destructive"
+
+                                            size="icon-sm"
                                             className="absolute -top-2 -right-2 z-10"
                                             onClick={removeTitlePhoto}
                                             type="button"
                                         >
-                                            <img
-                                                src="/lapka.svg"
-                                                width={16}
-                                                height={16}
-                                                alt="lapka"
-                                            />
+                                            <img src={pawIcon} width={16} height={16} alt="lapka" />
                                         </Button>
                                     </div>
                                 </div>
@@ -379,18 +365,17 @@ const NewCat = () => {
                         <div className="space-y-4">
                             <div className="flex items-center justify-between">
                                 <label className="text-sm font-medium text-foreground">
-                                    Фото галереи *
-                                    {' '}
-                                    {galleryPhotos.length > 0 && `(${galleryPhotos.length})`}
+                                    Фото галереи * {galleryPhotos.length > 0 && `(${galleryPhotos.length})`}
                                 </label>
                                 <Button
-                                    color="secondary"
-                                    variant="flat"
+                                    variant="soft-secondary"
                                     size="sm"
                                     onClick={triggerGalleryPhotosInput}
                                     type="button"
                                     aria-invalid={!!fieldErrors.galleryPhotos}
-                                    aria-describedby={fieldErrors.galleryPhotos ? 'gallery-photos-error' : undefined}
+                                    aria-describedby={
+                                        fieldErrors.galleryPhotos ? 'gallery-photos-error' : undefined
+                                    }
                                 >
                                     📷 Добавить фото в галерею
                                 </Button>
@@ -405,7 +390,9 @@ const NewCat = () => {
                             </div>
 
                             {fieldErrors.galleryPhotos && (
-                                <p id="gallery-photos-error" role="alert" className="text-danger text-sm">{fieldErrors.galleryPhotos}</p>
+                                <p id="gallery-photos-error" role="alert" className="text-danger text-sm">
+                                    {fieldErrors.galleryPhotos}
+                                </p>
                             )}
 
                             {galleryPhotos.length > 0 && (
@@ -420,19 +407,14 @@ const NewCat = () => {
                                                 alt={`Фото галереи ${index + 1}`}
                                             />
                                             <Button
-                                                color="danger"
-                                                size="sm"
-                                                isIconOnly
+                                                variant="destructive"
+
+                                                size="icon-sm"
                                                 className="absolute -top-2 -right-2 z-10"
                                                 onClick={() => removeGalleryPhoto(index)}
                                                 type="button"
                                             >
-                                                <img
-                                                    src="/lapka.svg"
-                                                    width={16}
-                                                    height={16}
-                                                    alt="lapka"
-                                                />
+                                                <img src={pawIcon} width={16} height={16} alt="lapka" />
                                             </Button>
                                         </div>
                                     ))}
@@ -450,25 +432,16 @@ const NewCat = () => {
 
                 <CardFooter className="flex justify-center gap-4 px-6 pb-6">
                     <Button
-                        color="primary"
-                        variant="shadow"
                         size="lg"
                         type="submit"
                         form="new-cat-form"
                         className="min-w-32"
-                        startContent={!isLoading && <img src="/lapka.svg" width={16} height={16} alt="Лапка" />}
-                        isLoading={isLoading}
-                        isDisabled={isLoading}
+                        disabled={isLoading}
                     >
+                        {!isLoading && <img src={pawIcon} width={16} height={16} alt="Лапка" />}
                         {isLoading ? 'Сохранение...' : 'Сохранить'}
                     </Button>
-                    <Button
-                        color="default"
-                        variant="flat"
-                        size="lg"
-                        onClick={clearForm}
-                        type="button"
-                    >
+                    <Button variant="muted" size="lg" onClick={clearForm} type="button">
                         Очистить
                     </Button>
                 </CardFooter>
