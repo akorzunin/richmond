@@ -7,7 +7,7 @@ All URIs are relative to *http://localhost*
 | [**enqueueMood**](NeurocatsApi.md#enqueuemood) | **POST** /api/v1/neurocats/jobs | Queue a mood edit of one of your cat photos |
 | [**moodHistory**](NeurocatsApi.md#moodhistory) | **GET** /api/v1/neurocats/jobs | List your recent mood edits |
 | [**moodImage**](NeurocatsApi.md#moodimage) | **GET** /api/v1/neurocats/jobs/{id}/image | Download your generated photo |
-| [**moodWorkerStatus**](NeurocatsApi.md#moodworkerstatus) | **GET** /api/v1/neurocats/status | Get mood generator availability |
+| [**moodWorkerStatus**](NeurocatsApi.md#moodworkerstatus) | **GET** /api/v1/neurocats/status | Get mood generator availability and queue length |
 
 
 
@@ -220,7 +220,7 @@ No authorization required
 
 > InternalApiNeurocatsWorkerStatus moodWorkerStatus()
 
-Get mood generator availability
+Get mood generator availability and queue length
 
 ### Example
 

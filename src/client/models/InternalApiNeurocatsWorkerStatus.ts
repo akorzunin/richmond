@@ -20,17 +20,37 @@ import { mapValues } from '../runtime';
  */
 export interface InternalApiNeurocatsWorkerStatus {
     /**
-     * 
-     * @type {string}
+     * Number of waiting jobs, excluding the job currently running.
+     * @type {number}
      * @memberof InternalApiNeurocatsWorkerStatus
      */
-    status: string;
+    queuedCount: number;
+    /**
+     * 
+     * @type {InternalApiNeurocatsWorkerStatusStatusEnum}
+     * @memberof InternalApiNeurocatsWorkerStatus
+     */
+    status: InternalApiNeurocatsWorkerStatusStatusEnum;
 }
+
+
+/**
+ * @export
+ */
+export const InternalApiNeurocatsWorkerStatusStatusEnum = {
+    Offline: 'offline',
+    Ready: 'ready',
+    Busy: 'busy',
+    GpuUnavailable: 'gpu_unavailable'
+} as const;
+export type InternalApiNeurocatsWorkerStatusStatusEnum = typeof InternalApiNeurocatsWorkerStatusStatusEnum[keyof typeof InternalApiNeurocatsWorkerStatusStatusEnum];
+
 
 /**
  * Check if a given object implements the InternalApiNeurocatsWorkerStatus interface.
  */
 export function instanceOfInternalApiNeurocatsWorkerStatus(value: object): value is InternalApiNeurocatsWorkerStatus {
+    if (!('queuedCount' in value) || value['queuedCount'] === undefined) return false;
     if (!('status' in value) || value['status'] === undefined) return false;
     return true;
 }
@@ -45,6 +65,7 @@ export function InternalApiNeurocatsWorkerStatusFromJSONTyped(json: any, ignoreD
     }
     return {
         
+        'queuedCount': json['queuedCount'],
         'status': json['status'],
     };
 }
@@ -60,6 +81,7 @@ export function InternalApiNeurocatsWorkerStatusToJSONTyped(value?: InternalApiN
 
     return {
         
+        'queuedCount': value['queuedCount'],
         'status': value['status'],
     };
 }

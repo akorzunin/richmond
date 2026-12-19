@@ -17,7 +17,8 @@ const photoUrl = (key: string, quality: 'preview' | 'thumbnail') =>
     `${API_URL}/api/v1/file/${encodeURIComponent(key)}?quality=${quality}`;
 const workerLabels: Record<string, string> = {
     ready: 'Генератор онлайн',
-    busy: 'Генератор онлайн · занят',
+    busy: 'Генератор онлайн · создаёт фото',
+    gpu_unavailable: 'Генератор онлайн · видеокарта недоступна',
     offline: 'Генератор офлайн',
 };
 
@@ -33,7 +34,7 @@ export default function NeurocatsPage() {
         staleTime: 0,
         retry: 1,
     });
-    const status = worker.isError ? undefined : worker.data?.status;
+    const { status, queuedCount } = (worker.isError ? undefined : worker.data) ?? {};
     const active = history.data?.find(isActive);
     const [mood, setMood] = useState(moods[0]);
     const [photoKey, setPhotoKey] = useState('');
@@ -42,7 +43,10 @@ export default function NeurocatsPage() {
     const enqueue = useMutation({
         mutationFn: async (request: InternalApiNeurocatsMoodRequest) =>
             neurocatsApi.enqueueMood({ authorization: await authorization(), request }),
-        onSuccess: () => toast.success('Фото в очереди. Результат появится в «Моих генерациях».'),
+        onSuccess: () => {
+            toast.success('Фото в очереди. Результат появится в «Моих генерациях».');
+            void worker.refetch();
+        },
         onError: (error) => {
             if (error instanceof ResponseError && error.response.status === 409) {
                 toast.error('Дождитесь завершения предыдущей генерации');
@@ -66,11 +70,14 @@ export default function NeurocatsPage() {
                         className="flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/90 px-4 py-2 text-sm"
                     >
                         <span
-                            className={`size-2 rounded-full ${status === 'ready' ? 'bg-emerald-400' : status === 'busy' ? 'bg-amber-300' : 'bg-slate-400'}`}
+                            className={`size-2 shrink-0 rounded-full ${status === 'ready' ? 'bg-emerald-400' : status === 'busy' || status === 'gpu_unavailable' ? 'bg-amber-300' : 'bg-slate-400'}`}
                         />
                         {worker.isPending
                             ? 'Проверяем генератор…'
                             : (workerLabels[status ?? ''] ?? 'Статус неизвестен')}
+                        {queuedCount != null && (
+                            <span className="whitespace-nowrap">· В очереди: {queuedCount}</span>
+                        )}
                     </div>
                 </div>
                 <div className="grid gap-6 rounded-3xl border border-white/15 bg-slate-950/90 p-4 shadow-2xl backdrop-blur-md sm:p-7 md:grid-cols-[2fr_3fr] md:gap-8">

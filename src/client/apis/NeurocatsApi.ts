@@ -231,7 +231,7 @@ export class NeurocatsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Get mood generator availability
+     * Get mood generator availability and queue length
      */
     async moodWorkerStatusRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<InternalApiNeurocatsWorkerStatus>> {
         const requestOptions = await this.moodWorkerStatusRequestOpts();
@@ -241,7 +241,7 @@ export class NeurocatsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Get mood generator availability
+     * Get mood generator availability and queue length
      */
     async moodWorkerStatus(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<InternalApiNeurocatsWorkerStatus> {
         const response = await this.moodWorkerStatusRaw(initOverrides);
