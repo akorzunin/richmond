@@ -2,6 +2,8 @@ version: '3'
 
 tasks:
     d:
-        desc: Start Vite against the cloud backend
+        desc: Set up the local environment, install dependencies, and start Vite
         cmds:
+            - test -e .env.local || cp .env.local.example .env.local
+            - pnpm install --frozen-lockfile
             - pnpm dev

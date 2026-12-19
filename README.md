@@ -4,15 +4,13 @@ React SPA with Vite, TanStack Router and Query, Tailwind CSS and shadcn/ui. Cadd
 
 ## Development
 
-Use Node.js 24, pnpm 10, [Task](https://taskfile.dev/) and [prek](https://prek.j178.dev/).
+Use Node.js 24, pnpm 10 and [Task](https://taskfile.dev/). Run `prek install` separately if you use [prek](https://prek.j178.dev/) for Git hooks.
 
 ```sh
-pnpm install --frozen-lockfile
-prek install
 task d
 ```
 
-Open the URL Vite prints (normally `http://localhost:5173`). `task d` runs `pnpm dev`. Without configuration, dev and production use `https://richmond-api.akorz.duckdns.org` and `https://richmond-s3-api.akorz.duckdns.org`. **Writes affect the cloud backend.** For a local backend, copy `.env.local.example` to `.env.local` and restart Vite. Only use public values for `VITE_API_URL` and `VITE_BASE_S3_URL`; they are bundled into the client. Allow the frontend origin in the API's CORS settings.
+`task d` copies `.env.local.example` to `.env.local` only if it doesn't exist, installs dependencies from the frozen lockfile, then starts Vite (normally `http://localhost:5173`). The example points to a local backend and storage; it doesn't start those services. After editing `.env.local`, restart Vite. If the overrides are unset, the app uses `https://richmond-api.akorz.duckdns.org` and `https://richmond-s3-api.akorz.duckdns.org`. **Writes then affect the cloud backend.** Only use public values for `VITE_API_URL` and `VITE_BASE_S3_URL`; they are bundled into the client. Allow the frontend origin in the API's CORS settings.
 
 Routes are declared in `src/router.tsx`. Keep non-home pages lazy and share query options between route loaders and components. Import shadcn components directly from `@/components/ui/<name>` to keep unused controls out of the initial bundle.
 
