@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { catApi, getCatOfWeek, postApi, setCatOfWeek } from '../config';
 import { auth } from '../lib/auth';
 import { ResponseError } from '../client';
+import { fetchOwnedCats } from './fetchOwnedCats';
 
 export const catQueryKeys = {
     all: ['cats'] as const,
@@ -13,10 +14,17 @@ export const postQueryKeys = {
     all: ['posts'] as const,
 };
 
-export const catsQuery = queryOptions({
-    queryKey: catQueryKeys.all,
-    queryFn: () => catApi.apiV1CatAllGet(),
-});
+export const catsQuery = (ownerId?: number) =>
+    queryOptions({
+        queryKey:
+            ownerId === undefined ? catQueryKeys.all : ([...catQueryKeys.all, 'owner', ownerId] as const),
+        queryFn: async ({ signal }) => {
+            if (ownerId === undefined) return catApi.apiV1CatAllGet({}, { signal });
+            return {
+                cats: await fetchOwnedCats(ownerId, (params) => catApi.apiV1CatAllGet(params, { signal })),
+            };
+        },
+    });
 
 export const catOfWeekQuery = queryOptions({
     queryKey: catQueryKeys.ofWeek,

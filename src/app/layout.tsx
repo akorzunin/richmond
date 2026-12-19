@@ -6,6 +6,7 @@ const titles: Record<string, string> = {
     '/': 'Пушистик дня',
     '/new-cat': 'Добавить пушистика',
     '/cats': 'Наши Пушистики',
+    '/my-cats': 'Мои пушистики',
     '/facts': 'Факты',
     '/neurocats': 'Нейрокоты',
 };

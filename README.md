@@ -15,8 +15,8 @@ task d
 Routes are declared in `src/router.tsx`. Keep non-home pages lazy and share query options between route loaders and components. Import shadcn components directly from `@/components/ui/<name>` to keep unused controls out of the initial bundle.
 
 - `pnpm format` runs Oxfmt. `pnpm lint` runs Oxlint. `pnpm checkTs` runs tsgo.
-- `prek run --all-files` runs whitespace, final newline, LF, format, lint and type checks.
-- `pnpm test` runs Node tests. `pnpm verify` checks formatting, types, lint, tests and the production build.
+- `uvx prek run --all-files` runs whitespace, final newline, LF, format, lint and type checks.
+- `task test` (or `go-task test`, depending on the installed binary) runs the Node tests via `pnpm test`. `pnpm verify` checks formatting, types, lint, tests and the production build.
 
 ## Workstation deployment and social previews
 

@@ -30,7 +30,7 @@ const routeTree = root.addChildren([
         path: '/cats',
         component: lazyRouteComponent(() => import('./app/cats/page')),
         loader: ({ context }) => {
-            void context.queryClient.prefetchQuery(catsQuery);
+            void context.queryClient.prefetchQuery(catsQuery());
         },
     }),
     createRoute({
@@ -43,6 +43,11 @@ const routeTree = root.addChildren([
             void context.queryClient.prefetchQuery(catQuery(id));
         },
         remountDeps: ({ params }) => params.id,
+    }),
+    createRoute({
+        getParentRoute: () => root,
+        path: '/my-cats',
+        component: lazyRouteComponent(() => import('./app/my-cats/page')),
     }),
     createRoute({
         getParentRoute: () => root,

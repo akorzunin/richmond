@@ -97,9 +97,14 @@ const Header = () => {
                     <div className="flex items-center gap-3">
                         {isLoggedIn ? (
                             <>
-                                <span className="hidden lg:flex text-foreground/70">
-                                    {`Привет, ${userLogin}!`}
-                                </span>
+                                <Link
+                                    to="/my-cats"
+                                    className="hidden lg:block text-foreground hover:text-primary"
+                                    activeProps={{ className: 'text-primary font-semibold' }}
+                                    title={`Привет, ${userLogin}!`}
+                                >
+                                    Мои пушистики
+                                </Link>
                                 <Button
                                     variant="destructive"
                                     onClick={handleLogout}
@@ -160,6 +165,19 @@ const Header = () => {
                                         {label}
                                     </Link>
                                 ))}
+
+                                {isLoggedIn && (
+                                    <Link
+                                        to="/my-cats"
+                                        onClick={() => setIsMenuOpen(false)}
+                                        className="w-full text-lg py-2 px-4 rounded-lg text-foreground hover:text-primary hover:bg-default-100"
+                                        activeProps={{
+                                            className: 'text-primary font-semibold bg-primary/10',
+                                        }}
+                                    >
+                                        Мои пушистики
+                                    </Link>
+                                )}
 
                                 {isLoggedIn ? (
                                     <div className="flex flex-nowrap justify-between border-t border-t-gray-500 pt-4">
