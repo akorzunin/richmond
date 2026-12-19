@@ -1,4 +1,4 @@
-import { CatApi, Configuration, FileApi, PostApi, UserApi } from './client';
+import { CatApi, Configuration, FileApi, NeurocatsApi, PostApi, UserApi } from './client';
 import type { InternalApiCatCatResponse, InternalApiPostPostResponse } from './client/models';
 import { InternalApiCatCatResponseFromJSON, InternalApiPostPostResponseFromJSON } from './client/models';
 
@@ -11,6 +11,7 @@ const apiConfig = new Configuration({ basePath: API_URL });
 
 export const catApi = new CatApi(apiConfig);
 const fileApi = new FileApi(apiConfig);
+export const neurocatsApi = new NeurocatsApi(apiConfig);
 export const postApi = new PostApi(apiConfig);
 export const userApi = new UserApi(apiConfig);
 

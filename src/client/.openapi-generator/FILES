@@ -1,6 +1,8 @@
+.openapi-generator-ignore
 apis/CatApi.ts
 apis/FileApi.ts
 apis/HealthApi.ts
+apis/NeurocatsApi.ts
 apis/PostApi.ts
 apis/UserApi.ts
 apis/index.ts
@@ -14,6 +16,9 @@ docs/InternalApiCatFileMetadata.md
 docs/InternalApiCatListCatsResponse.md
 docs/InternalApiCatUpdateCatRequest.md
 docs/InternalApiHealthHealthResponse.md
+docs/InternalApiNeurocatsJob.md
+docs/InternalApiNeurocatsMoodRequest.md
+docs/InternalApiNeurocatsWorkerStatus.md
 docs/InternalApiPostListPostsResponse.md
 docs/InternalApiPostPostResponse.md
 docs/InternalApiPostUpdatePostRequest.md
@@ -22,6 +27,7 @@ docs/InternalApiUserLoginRequest.md
 docs/InternalApiUserRefreshRequest.md
 docs/InternalApiUserTokenResponse.md
 docs/InternalApiUserUserResponse.md
+docs/NeurocatsApi.md
 docs/PostApi.md
 docs/RichmondApiInternalApiErrorsErrorResponse.md
 docs/RichmondApiInternalApiFileutilFileMetadata.md
@@ -34,6 +40,9 @@ models/InternalApiCatFileMetadata.ts
 models/InternalApiCatListCatsResponse.ts
 models/InternalApiCatUpdateCatRequest.ts
 models/InternalApiHealthHealthResponse.ts
+models/InternalApiNeurocatsJob.ts
+models/InternalApiNeurocatsMoodRequest.ts
+models/InternalApiNeurocatsWorkerStatus.ts
 models/InternalApiPostListPostsResponse.ts
 models/InternalApiPostPostResponse.ts
 models/InternalApiPostUpdatePostRequest.ts

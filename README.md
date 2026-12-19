@@ -18,6 +18,10 @@ Routes are declared in `src/router.tsx`. Keep non-home pages lazy and share quer
 - `uvx prek run --all-files` runs whitespace, final newline, LF, format, lint and type checks.
 - `task test` (or `go-task test`, depending on the installed binary) runs the Node tests via `pnpm test`. `pnpm verify` checks formatting, types, lint, tests and the production build.
 
+## Neurocats
+
+`/neurocats` uses the mood queue in `../richmond-api` (migration 010). Point `VITE_API_URL` at that API. Guests can try the preset previews; sign in and select a photo from your cats to enqueue a generation. The API accepts jobs even when the GPU worker is offline. See `../richmond-ai/README.md` to run the worker. No worker secrets or GPU dependencies belong in this repo.
+
 ## Workstation deployment and social previews
 
 Use `https://richmond.akorz.duckdns.org/cats/17` for sharing. On a direct request, Caddy sends `/cats/<id>` to the loopback-only preview service. It fetches the public cat from the local Go API, adds escaped Open Graph and Twitter tags to Vite's HTML, and includes the result for TanStack Query. No crawler detection, JavaScript execution or per-cat build is required. Subsequent in-app navigation uses the SPA. Telegram may cache previously fetched previews.
