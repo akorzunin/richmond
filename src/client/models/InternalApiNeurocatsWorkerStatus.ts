@@ -20,6 +20,12 @@ import { mapValues } from '../runtime';
  */
 export interface InternalApiNeurocatsWorkerStatus {
     /**
+     * Maximum number of queued or running jobs per account.
+     * @type {number}
+     * @memberof InternalApiNeurocatsWorkerStatus
+     */
+    activeLimit: number;
+    /**
      * Number of waiting jobs, excluding the job currently running.
      * @type {number}
      * @memberof InternalApiNeurocatsWorkerStatus
@@ -50,6 +56,7 @@ export type InternalApiNeurocatsWorkerStatusStatusEnum = typeof InternalApiNeuro
  * Check if a given object implements the InternalApiNeurocatsWorkerStatus interface.
  */
 export function instanceOfInternalApiNeurocatsWorkerStatus(value: object): value is InternalApiNeurocatsWorkerStatus {
+    if (!('activeLimit' in value) || value['activeLimit'] === undefined) return false;
     if (!('queuedCount' in value) || value['queuedCount'] === undefined) return false;
     if (!('status' in value) || value['status'] === undefined) return false;
     return true;
@@ -65,6 +72,7 @@ export function InternalApiNeurocatsWorkerStatusFromJSONTyped(json: any, ignoreD
     }
     return {
         
+        'activeLimit': json['activeLimit'],
         'queuedCount': json['queuedCount'],
         'status': json['status'],
     };
@@ -81,6 +89,7 @@ export function InternalApiNeurocatsWorkerStatusToJSONTyped(value?: InternalApiN
 
     return {
         
+        'activeLimit': value['activeLimit'],
         'queuedCount': value['queuedCount'],
         'status': value['status'],
     };

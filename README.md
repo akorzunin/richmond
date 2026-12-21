@@ -20,7 +20,7 @@ Routes are declared in `src/router.tsx`. Keep non-home pages lazy and share quer
 
 ## Neurocats
 
-`/neurocats` uses the mood queue in `../richmond-api` (migration 010). Point `VITE_API_URL` at that API. Guests can try the preset previews; sign in and select a photo from your cats to enqueue a generation. The API accepts jobs even when the GPU worker is offline. See `../richmond-ai/README.md` to run the worker. No worker secrets or GPU dependencies belong in this repo.
+`/neurocats` uses the mood queue in `../richmond-api` (migrations 010–011). Point `VITE_API_URL` at that API. Guests can try the preset previews; sign in and select a photo from your cats to enqueue a generation. Each account can have up to three queued or running jobs, even when the GPU worker is offline. See `../richmond-ai/README.md` to run the worker. No worker secrets or GPU dependencies belong in this repo.
 
 ## Workstation deployment and social previews
 

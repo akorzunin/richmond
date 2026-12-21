@@ -35,7 +35,10 @@ export default function NeurocatsPage() {
         retry: 1,
     });
     const { status, queuedCount } = (worker.isError ? undefined : worker.data) ?? {};
-    const active = history.data?.find(isActive);
+    const activeLimit = worker.data?.activeLimit;
+    const activeCount = history.data?.filter(isActive).length ?? 0;
+    const queueFull = activeLimit != null && activeCount >= activeLimit;
+    const canStartNow = status === 'ready' && queuedCount === 0;
     const [mood, setMood] = useState(moods[0]);
     const [photoKey, setPhotoKey] = useState('');
     const photos = ownerId == null ? [] : catPhotos(cats.data?.cats ?? []);
@@ -49,7 +52,7 @@ export default function NeurocatsPage() {
         },
         onError: (error) => {
             if (error instanceof ResponseError && error.response.status === 409) {
-                toast.error('Дождитесь завершения предыдущей генерации');
+                toast.error('Лимит активных генераций достигнут. Дождитесь завершения одной из них.');
             } else {
                 toast.error('Не удалось поставить фото в очередь. Обновите страницу и попробуйте снова.');
             }
@@ -165,17 +168,22 @@ export default function NeurocatsPage() {
                             ) : (
                                 <>
                                     <p>
-                                        {active
-                                            ? 'Можно закрыть страницу и вернуться за результатом позже.'
-                                            : status === 'ready'
+                                        {queueFull
+                                            ? 'Дождитесь завершения одной из генераций. Страницу можно закрыть.'
+                                            : canStartNow
                                               ? 'Лучше всего подходят снимки, где хорошо видна мордочка одного кота.'
-                                              : 'Задание сохранится в очереди и начнётся, когда генератор будет свободен.'}
+                                              : 'Задание сохранится в очереди и начнётся, когда генератор сможет обработать фото.'}
                                     </p>
+                                    {history.data && activeLimit != null && (
+                                        <p>
+                                            Ваши активные генерации: {activeCount} из {activeLimit}
+                                        </p>
+                                    )}
                                     <Button
                                         size="lg"
                                         className="w-full rounded-xl bg-cyan-300 font-semibold text-slate-950 hover:bg-cyan-200"
                                         disabled={
-                                            !!active ||
+                                            queueFull ||
                                             enqueue.isPending ||
                                             history.isPending ||
                                             history.isError
@@ -185,15 +193,13 @@ export default function NeurocatsPage() {
                                         }
                                     >
                                         <Sparkles size={18} />
-                                        {active?.status === 'running'
-                                            ? 'Создаём фото…'
-                                            : active
-                                              ? 'Фото в очереди'
-                                              : enqueue.isPending
-                                                ? 'Отправляем…'
-                                                : status === 'ready'
-                                                  ? 'Изменить настроение'
-                                                  : 'Поставить в очередь'}
+                                        {enqueue.isPending
+                                            ? 'Отправляем…'
+                                            : queueFull
+                                              ? 'Лимит очереди достигнут'
+                                              : canStartNow
+                                                ? 'Изменить настроение'
+                                                : 'Поставить в очередь'}
                                     </Button>
                                 </>
                             )}

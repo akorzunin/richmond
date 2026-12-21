@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`activeLimit` | number
 `queuedCount` | number
 `status` | string
 
@@ -16,6 +17,7 @@ import type { InternalApiNeurocatsWorkerStatus } from ''
 
 // TODO: Update the object below with actual values
 const example = {
+  "activeLimit": null,
   "queuedCount": null,
   "status": null,
 } satisfies InternalApiNeurocatsWorkerStatus
