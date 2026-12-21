@@ -96,7 +96,6 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
                         )}
 
                         <Input
-                            autoFocus
                             label="Придумайте логин"
                             placeholder="Минимум 3 символа"
                             value={regLogin}
@@ -162,10 +161,8 @@ const RegisterModal = ({ isOpen, onOpenChange, onSwitchToLogin }: RegisterModalP
                     </div>
 
                     <DialogFooter className="gap-3">
-                        <DialogClose asChild>
-                            <Button variant="ghost" className="hover:bg-danger/10">
-                                Отмена
-                            </Button>
+                        <DialogClose render={<Button variant="ghost" className="hover:bg-danger/10" />}>
+                            Отмена
                         </DialogClose>
                         <Button
                             variant="success"

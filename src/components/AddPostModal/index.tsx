@@ -167,7 +167,6 @@ const AddPostModal = ({ catId, catName, isOpen, onClose, onCreated }: AddPostMod
                         placeholder="Например: Прогулка во дворе"
                         maxLength={200}
                         required
-                        autoFocus
                     />
                     <Textarea
                         label="Текст"

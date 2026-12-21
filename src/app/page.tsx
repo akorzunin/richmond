@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import getCatAgeNote from '@/utils/getCatAgeNote';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import StatField from '@/components/StatField';
 import { getImagePath } from '../config';
 import { catOfWeekQuery } from '../hooks/useCatData';
@@ -39,11 +39,16 @@ const HomePage = () => {
     return (
         <div className="flex justify-center mt-4 px-2 sm:mt-8 sm:px-4">
             <Card className="relative max-w-xl w-full shadow-xl rounded-2xl bg-white/70 dark:bg-default-50 backdrop-blur-md border border-default-200 dark:border-default-100">
-                <Button asChild size="sm" className="absolute right-3 top-3 z-10 shrink-0">
-                    <Link to="/cats/$id" params={{ id: String(cat.catId) }}>
-                        Галерея
-                    </Link>
-                </Button>
+                <Link
+                    to="/cats/$id"
+                    params={{ id: String(cat.catId) }}
+                    className={buttonVariants({
+                        size: 'sm',
+                        className: 'absolute right-3 top-3 z-10 shrink-0',
+                    })}
+                >
+                    Галерея
+                </Link>
                 <CardHeader className="flex flex-col items-center gap-4 px-3 py-4 sm:px-6 sm:py-6">
                     <div className="text-sm font-semibold uppercase tracking-wider text-secondary">
                         Пушистик дня 🐾

@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { getImagePath } from '@/config';
 import type { InternalApiCatListCatsResponse } from '@/client/models';
@@ -77,9 +77,12 @@ const CatGallery = ({ ownerId }: { ownerId?: number }) => {
                     </p>
 
                     {(!isPersonal || cats.length > 0) && (
-                        <Button variant="success" asChild className="mt-4">
-                            <Link to="/new-cat">+ Добавить нового пушистика</Link>
-                        </Button>
+                        <Link
+                            to="/new-cat"
+                            className={buttonVariants({ variant: 'success', className: 'mt-4' })}
+                        >
+                            + Добавить нового пушистика
+                        </Link>
                     )}
                 </div>
 
@@ -91,9 +94,9 @@ const CatGallery = ({ ownerId }: { ownerId?: number }) => {
                                     ? 'Вы ещё не добавили ни одного пушистика'
                                     : 'Пока нет пушистиков 😿'}
                             </p>
-                            <Button asChild>
-                                <Link to="/new-cat">Добавить первого пушистика</Link>
-                            </Button>
+                            <Link to="/new-cat" className={buttonVariants()}>
+                                Добавить первого пушистика
+                            </Link>
                         </div>
                     </div>
                 ) : (

@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { Check, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { ResponseError, type InternalApiNeurocatsMoodRequest } from '@/client';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import DataRain from '@/components/ui/data-rain';
 import { API_URL, neurocatsApi } from '@/config';
 import { catsQuery } from '@/hooks/useCatData';
@@ -159,9 +159,9 @@ export default function NeurocatsPage() {
                             ) : cats.isError ? (
                                 <Button onClick={() => cats.refetch()}>Загрузить фотографии ещё раз</Button>
                             ) : !source ? (
-                                <Button asChild>
-                                    <Link to="/new-cat">Добавить пушистика</Link>
-                                </Button>
+                                <Link to="/new-cat" className={buttonVariants()}>
+                                    Добавить пушистика
+                                </Link>
                             ) : (
                                 <>
                                     <p>

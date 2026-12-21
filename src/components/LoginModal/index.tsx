@@ -59,7 +59,6 @@ const LoginModal = ({ isOpen, onOpenChange, onSwitchToRegister, onLoginSuccess }
                     <div className="flex flex-col gap-4 py-4">
                         {error && <p className="text-danger text-sm text-center">{error}</p>}
                         <Input
-                            autoFocus
                             label="Логин"
                             placeholder="Введите ваш логин"
                             value={login}
@@ -117,10 +116,8 @@ const LoginModal = ({ isOpen, onOpenChange, onSwitchToRegister, onLoginSuccess }
                     </div>
 
                     <DialogFooter className="gap-3">
-                        <DialogClose asChild>
-                            <Button variant="ghost" className="hover:bg-danger/10">
-                                Отмена
-                            </Button>
+                        <DialogClose render={<Button variant="ghost" className="hover:bg-danger/10" />}>
+                            Отмена
                         </DialogClose>
                         <Button
                             variant="success"

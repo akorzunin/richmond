@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import NotFound from '@/app/not-found';
@@ -465,9 +465,9 @@ const CatPage = () => {
             <meta name="twitter:card" content={metadata.twitter.card} />
             {imageUrl && <meta property="og:image" content={imageUrl} />}
             <div className="max-w-6xl mx-auto">
-                <Button asChild className="mb-4 ml-4">
-                    <Link to="/cats">← Назад ко всем пушистикам</Link>
-                </Button>
+                <Link to="/cats" className={buttonVariants({ className: 'mb-4 ml-4' })}>
+                    ← Назад ко всем пушистикам
+                </Link>
 
                 <Card className="flex flex-col items-center gap-3 p-2 mb-6 shadow-xl rounded-2xl bg-white/70 dark:bg-default-50 backdrop-blur-md border border-default-200 dark:border-default-100 sm:items-start sm:flex-row sm:gap-4 sm:p-4 sm:mb-8">
                     {hasLogo ? (
@@ -523,22 +523,21 @@ const CatPage = () => {
                                             <Pencil size={20} />
                                         </Button>
                                         <Popover>
-                                            <PopoverTrigger asChild>
-                                                <Button
-                                                    variant="destructive"
-                                                    className="p-2 min-w-10"
-                                                    aria-label="Удалить запись"
-                                                >
-                                                    <Trash2 size={20} />
-                                                </Button>
+                                            <PopoverTrigger
+                                                aria-label="Удалить запись"
+                                                render={
+                                                    <Button variant="destructive" className="p-2 min-w-10" />
+                                                }
+                                            >
+                                                <Trash2 size={20} />
                                             </PopoverTrigger>
                                             <PopoverContent className="p-4 w-50">
                                                 <p className="mb-3 text-sm">Удалить пушистика?</p>
                                                 <div className="flex justify-end gap-2">
-                                                    <PopoverClose asChild>
-                                                        <Button variant="outline" size="sm">
-                                                            Нет
-                                                        </Button>
+                                                    <PopoverClose
+                                                        render={<Button variant="outline" size="sm" />}
+                                                    >
+                                                        Нет
                                                     </PopoverClose>
                                                     <Button
                                                         variant="destructive"
@@ -722,23 +721,27 @@ const CatPage = () => {
                                                         <Pencil size={16} />
                                                     </Button>
                                                     <Popover>
-                                                        <PopoverTrigger asChild>
-                                                            <Button
-                                                                variant="destructive"
-                                                                size="sm"
-                                                                className="p-2 min-w-10"
-                                                                aria-label="Удалить запись"
-                                                            >
-                                                                <Trash2 size={16} />
-                                                            </Button>
+                                                        <PopoverTrigger
+                                                            aria-label="Удалить запись"
+                                                            render={
+                                                                <Button
+                                                                    variant="destructive"
+                                                                    size="sm"
+                                                                    className="p-2 min-w-10"
+                                                                />
+                                                            }
+                                                        >
+                                                            <Trash2 size={16} />
                                                         </PopoverTrigger>
                                                         <PopoverContent className="p-4 w-50">
                                                             <p className="mb-3">Удалить эту запись?</p>
                                                             <div className="flex gap-2 justify-end">
-                                                                <PopoverClose asChild>
-                                                                    <Button variant="outline" size="sm">
-                                                                        Нет
-                                                                    </Button>
+                                                                <PopoverClose
+                                                                    render={
+                                                                        <Button variant="outline" size="sm" />
+                                                                    }
+                                                                >
+                                                                    Нет
                                                                 </PopoverClose>
                                                                 <Button
                                                                     variant="destructive"
@@ -840,7 +843,6 @@ const CatPage = () => {
                                 }}
                                 maxLength={200}
                                 required
-                                autoFocus
                             />
                             <Textarea
                                 label="Текст"

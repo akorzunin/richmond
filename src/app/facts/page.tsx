@@ -312,9 +312,14 @@ const CatFactsPage = () => {
                 </div>
 
                 <div className="fixed bottom-4 right-4 z-10">
-                    <TooltipProvider>
+                    <TooltipProvider delay={700}>
                         <Tip content="Нашли ошибку? Сообщите нам!" side="left">
-                            <Button variant="warning" size="icon" className="rounded-full">
+                            <Button
+                                variant="warning"
+                                size="icon"
+                                className="rounded-full"
+                                aria-label="Сообщить об ошибке"
+                            >
                                 <AlertCircle size={24} />
                             </Button>
                         </Tip>

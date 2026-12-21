@@ -1,6 +1,6 @@
 # Richmond
 
-React SPA with Vite, TanStack Router and Query, Tailwind CSS and shadcn/ui. Caddy serves static files; only direct cat page requests need a small Node 24 handler.
+React SPA with Vite, TanStack Router and Query, Tailwind CSS and shadcn/ui on Base UI. Caddy serves static files; only direct cat page requests need a small Node 24 handler.
 
 ## Development
 

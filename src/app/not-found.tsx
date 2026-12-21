@@ -1,5 +1,6 @@
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import { Link } from '@tanstack/react-router';
 
 const NotFound = () => (
@@ -24,9 +25,9 @@ const NotFound = () => (
                     найди своего кота снова!
                 </p>
 
-                <Button asChild size="lg" className="rounded-xl mt-4">
-                    <Link to="/">Вернуться домой 🏠</Link>
-                </Button>
+                <Link to="/" className={cn(buttonVariants({ size: 'lg' }), 'rounded-xl mt-4')}>
+                    Вернуться домой 🏠
+                </Link>
             </CardContent>
         </Card>
     </div>
