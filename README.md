@@ -24,11 +24,11 @@ Routes are declared in `src/router.tsx`. Keep non-home pages lazy and share quer
 
 ## Workstation deployment and social previews
 
-Use `https://richmond.akorz.duckdns.org/cats/17` for sharing. On a direct request, Caddy sends `/cats/<id>` to the loopback-only preview service. It fetches the public cat from the local Go API, adds escaped Open Graph and Twitter tags to Vite's HTML, and includes the result for TanStack Query. No crawler detection, JavaScript execution or per-cat build is required. Subsequent in-app navigation uses the SPA. Telegram may cache previously fetched previews.
+Use `https://richmond.akorz.duckdns.org/cats/17` for sharing. Richmond's Caddy serves the SPA and sends direct requests for `/cats/<id>` to the internal preview service. It fetches the public cat from the local Go API, adds escaped Open Graph and Twitter tags to Vite's HTML, and includes the result for TanStack Query. No crawler detection, JavaScript execution or per-cat build is required. Subsequent in-app navigation uses the SPA. Telegram may cache previously fetched previews.
 
 1. The workstation needs the existing `richmond-api` Compose deployment (`richmond-api_default` network) and DNS for `richmond.akorz.duckdns.org` pointing at edge Caddy.
-2. In the `main` GitHub environment, set `ANSIBLE_HOSTS` (inventory containing only `remote_workstation`) and `ANSIBLE_PASS` (vault password) as secrets. Set `ANSIBLE_KNOWN_HOSTS` as an environment variable with the workstation's trusted SSH host key. `.github/workflows/workstation.yml` verifies, builds and deploys on pushes to `main` or manual dispatch from `main`. It installs the files in `/srv/deploy/richmond-web` and starts the preview service on `127.0.0.1:9904`.
-3. Once the frontend is installed, deploy the updated `playbooks/workstation-caddy/deploy.yaml` from `../ansible-playbooks` **once** to enable the site and read-only static mount. No edge reload is required for future frontend releases.
+2. In the `main` GitHub environment, set `ANSIBLE_HOSTS` (inventory containing only `remote_workstation`) and `ANSIBLE_PASS` (vault password) as secrets. Set `ANSIBLE_KNOWN_HOSTS` as an environment variable with the workstation's trusted SSH host key. `.github/workflows/workstation.yml` verifies, builds and deploys on pushes to `main` or manual dispatch from `main`. It installs the files in `/srv/deploy/richmond-web` and starts Richmond's Caddy on `127.0.0.1:9904` in place of the preview-only listener.
+3. Once the frontend is installed, deploy the updated `playbooks/workstation-caddy/deploy.yaml` from `../ansible-playbooks` **once** to proxy the whole site to that port. Future releases can change `deploy/Caddyfile` without reloading edge Caddy.
 
 Check a current cat with `task d` or the public URL after deployment:
 

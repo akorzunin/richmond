@@ -20,17 +20,28 @@
             src: richmond-web.tar.gz
             dest: '{{ project_dir }}'
 
-      - name: Install preview service definition
+      - name: Install frontend service definitions
         ansible.builtin.copy:
-            src: compose.yaml
-            dest: '{{ project_dir }}/compose.yaml'
+            src: '{{ item }}'
+            dest: '{{ project_dir }}/{{ item }}'
             mode: '0644'
+        loop:
+            - compose.yaml
+            - Caddyfile
 
-      - name: Restart the preview handler with the new Vite shell
+      - name: Restart Caddy and the preview handler with the new Vite shell
         ansible.builtin.command:
-            cmd: docker compose up -d --force-recreate previews
+            cmd: docker compose up -d --force-recreate
             chdir: '{{ project_dir }}'
         changed_when: true
+
+      - name: Check that Caddy serves the frontend
+        ansible.builtin.uri:
+            url: http://127.0.0.1:9904/
+        register: frontend_probe
+        until: frontend_probe.status == 200
+        retries: 10
+        delay: 2
 
       - name: Find a live cat for the deployment check
         ansible.builtin.uri:
