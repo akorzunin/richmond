@@ -52,7 +52,7 @@ function HolidayHeader() {
             </svg>
             <div className="flex items-center justify-center gap-2 pt-2 font-serif text-xl sm:gap-3 font-bold italic text-rose-700 sm:text-3xl dark:text-rose-300">
                 <Snowflake aria-hidden="true" className="size-5 text-sky-500" />
-                С новым 2027 годом
+                С новым 2027 годом!
                 <Snowflake aria-hidden="true" className="size-5 text-sky-500" />
             </div>
         </>
