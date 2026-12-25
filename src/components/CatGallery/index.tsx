@@ -14,6 +14,9 @@ const selectGallery = ({ cats }: InternalApiCatListCatsResponse) =>
         name: cat.name ?? '',
         isCatOfWeek: cat.isCatOfWeek,
         thumbnail: getImagePath(cat.titlePhoto, 'thumbnail'),
+        preview: getImagePath(cat.titlePhoto, 'preview'),
+        width: cat.titlePhoto?.width || 400,
+        height: cat.titlePhoto?.height || 400,
     }));
 
 const CatGallery = ({ ownerId }: { ownerId?: number }) => {
@@ -24,6 +27,7 @@ const CatGallery = ({ ownerId }: { ownerId?: number }) => {
         isError,
         refetch,
     } = useQuery({ ...catsQuery(ownerId), select: selectGallery });
+    const middle = Math.ceil(cats.length / 2);
     const { data: user } = useUser();
     const setCatOfWeekMutation = useSetCatOfWeek();
     const isAdmin = user?.userRoles?.includes('ADMIN') ?? false;
@@ -100,36 +104,55 @@ const CatGallery = ({ ownerId }: { ownerId?: number }) => {
                         </div>
                     </div>
                 ) : (
-                    <div className="columns-2 sm:columns-2 md:columns-3 lg:columns-4 gap-3">
-                        {cats.map((cat) => (
-                            <div key={cat.id} className="block break-inside-avoid mb-3">
-                                <Link to="/cats/$id" params={{ id: String(cat.id) }}>
-                                    <Card className="flex flex-col shadow-lg rounded-2xl bg-white/70 dark:bg-default-50 backdrop-blur-md border border-default-200 dark:border-default-100 hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
-                                        <img
-                                            src={cat.thumbnail || `${import.meta.env.BASE_URL}rich.jpg`}
-                                            className="shadow-md rounded-xl object-cover w-full h-auto shrink-0"
-                                            width={400}
-                                            height={400}
-                                            alt={cat.name}
-                                            loading="lazy"
-                                            decoding="async"
-                                        />
-                                        <h2 className="break-words text-xl font-bold text-primary text-center p-2">
-                                            {cat.name}
-                                        </h2>
-                                    </Card>
-                                </Link>
-                                {isAdmin && (
-                                    <Button
-                                        variant="soft-secondary"
-                                        size="sm"
-                                        className="mt-2 w-full"
-                                        disabled={setCatOfWeekMutation.isPending}
-                                        onClick={() => handleSetCatOfWeek(cat.id, cat.name)}
-                                    >
-                                        {`Сделать пушистиком дня${cat.isCatOfWeek ? ' ✓' : ''}`}
-                                    </Button>
-                                )}
+                    <div className="grid grid-cols-2 gap-3 md:block md:columns-3 lg:columns-4">
+                        {/* Keep the mobile column boundary fixed while lazy images load. */}
+                        {[cats.slice(0, middle), cats.slice(middle)].map((column, index) => (
+                            <div key={index} className="min-w-0 md:contents">
+                                {column.map((cat) => (
+                                    <div key={cat.id} className="block break-inside-avoid mb-3">
+                                        <Link
+                                            className="block"
+                                            to="/cats/$id"
+                                            params={{ id: String(cat.id) }}
+                                        >
+                                            <Card className="flex flex-col shadow-lg rounded-2xl bg-white/70 dark:bg-default-50 backdrop-blur-md border border-default-200 dark:border-default-100 hover:shadow-xl transition-all duration-300 hover:scale-105 cursor-pointer">
+                                                <img
+                                                    src={
+                                                        cat.thumbnail || `${import.meta.env.BASE_URL}rich.jpg`
+                                                    }
+                                                    className="shadow-md rounded-xl object-cover w-full h-auto shrink-0"
+                                                    width={cat.width}
+                                                    height={cat.height}
+                                                    alt={cat.name}
+                                                    loading={cat === column[0] ? 'eager' : 'lazy'}
+                                                    onError={(event) => {
+                                                        const image = event.currentTarget;
+                                                        const fallback =
+                                                            cat.preview ||
+                                                            `${import.meta.env.BASE_URL}rich.jpg`;
+                                                        if (image.getAttribute('src') !== fallback)
+                                                            image.src = fallback;
+                                                    }}
+                                                    decoding="async"
+                                                />
+                                                <h2 className="break-words text-xl font-bold text-primary text-center p-2">
+                                                    {cat.name}
+                                                </h2>
+                                            </Card>
+                                        </Link>
+                                        {isAdmin && (
+                                            <Button
+                                                variant="soft-secondary"
+                                                size="sm"
+                                                className="mt-2 w-full"
+                                                disabled={setCatOfWeekMutation.isPending}
+                                                onClick={() => handleSetCatOfWeek(cat.id, cat.name)}
+                                            >
+                                                {`Сделать пушистиком дня${cat.isCatOfWeek ? ' ✓' : ''}`}
+                                            </Button>
+                                        )}
+                                    </div>
+                                ))}
                             </div>
                         ))}
                     </div>
