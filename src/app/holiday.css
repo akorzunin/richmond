@@ -3,18 +3,21 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image:
-        radial-gradient(circle, #fff 2px, transparent 3px),
-        radial-gradient(circle, #fffc 1px, transparent 2px),
-        radial-gradient(circle, #fffa 1.5px, transparent 2.5px);
-    background-size:
-        143px 180px,
-        71px 90px,
-        223px 270px;
-    background-position:
-        0 0,
-        20px 10px,
-        85px 45px;
+    overflow: hidden;
+}
+
+.holiday-snow span {
+    position: absolute;
+    top: -8px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: white;
+}
+
+@media (max-width: 640px) {
+    .holiday-snow span:nth-child(n + 51) {
+        display: none;
+    }
 }
 
 .holiday-glow {
@@ -22,8 +25,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .holiday-snow {
-        animation: holiday-snowfall 34s linear infinite;
+    .holiday-snow span {
+        animation-name: holiday-snowfall, holiday-sway;
+        animation-timing-function: linear, ease-in-out;
+        animation-iteration-count: infinite;
+        animation-direction: normal, alternate;
     }
 
     .holiday-glow {
@@ -33,10 +39,16 @@
 
 @keyframes holiday-snowfall {
     to {
-        background-position:
-            143px 540px,
-            -51px 370px,
-            85px 855px;
+        translate: var(--drift) calc(100dvh + 16px);
+    }
+}
+
+@keyframes holiday-sway {
+    from {
+        transform: translateX(calc(-1 * var(--sway)));
+    }
+    to {
+        transform: translateX(var(--sway));
     }
 }
 

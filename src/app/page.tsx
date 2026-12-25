@@ -59,6 +59,31 @@ function HolidayHeader() {
     );
 }
 
+const flakes = Array.from({ length: 120 }, () => {
+    const depth = Math.random();
+    const fall = 10 + (1 - depth) * 13 + Math.random() * 6;
+    const sway = 2 + Math.random() * 5;
+    return {
+        left: `${Math.random() * 100}%`,
+        width: 2 + depth * 4,
+        opacity: 0.4 + depth * 0.6,
+        animationDuration: `${fall}s, ${sway}s`,
+        animationDelay: `-${Math.random() * fall}s, -${Math.random() * sway * 2}s`,
+        '--drift': `${Math.random() * 160 - 80}px`,
+        '--sway': `${8 + Math.random() * 36}px`,
+    };
+});
+
+function Snowfall() {
+    return (
+        <div className="holiday-snow" aria-hidden="true">
+            {flakes.map((style, index) => (
+                <span key={index} style={style} />
+            ))}
+        </div>
+    );
+}
+
 const HomePage = () => {
     const { data: cat, isPending, isError } = useQuery(catOfWeekQuery);
 
@@ -69,7 +94,7 @@ const HomePage = () => {
     if (isError || !cat) {
         return (
             <div className="flex justify-center my-4 px-2 sm:my-8 sm:px-4">
-                <div className="holiday-snow" aria-hidden="true" />
+                <Snowfall />
                 <Card className="max-w-xl w-full shadow-xl rounded-2xl bg-white/70 dark:bg-default-50 backdrop-blur-md border border-default-200 dark:border-default-100">
                     <HolidayHeader />
                     <CardHeader className="items-center gap-4 text-center py-12">
@@ -91,7 +116,7 @@ const HomePage = () => {
 
     return (
         <div className="flex justify-center my-4 px-2 sm:my-8 sm:px-4">
-            <div className="holiday-snow" aria-hidden="true" />
+            <Snowfall />
             <Card className="relative max-w-xl w-full shadow-xl rounded-2xl bg-white/70 dark:bg-default-50 backdrop-blur-md border border-default-200 dark:border-default-100">
                 <HolidayHeader />
                 <CardHeader className="flex flex-col items-center gap-4 px-3 py-4 sm:px-6 sm:py-6">
