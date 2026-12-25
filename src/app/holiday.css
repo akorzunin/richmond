@@ -1,0 +1,52 @@
+.holiday-snow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle, #fff 2px, transparent 3px),
+        radial-gradient(circle, #fffc 1px, transparent 2px),
+        radial-gradient(circle, #fffa 1.5px, transparent 2.5px);
+    background-size:
+        143px 180px,
+        71px 90px,
+        223px 270px;
+    background-position:
+        0 0,
+        20px 10px,
+        85px 45px;
+}
+
+.holiday-glow {
+    opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .holiday-snow {
+        animation: holiday-snowfall 34s linear infinite;
+    }
+
+    .holiday-glow {
+        animation: holiday-glow 1.8s ease-in-out infinite;
+    }
+}
+
+@keyframes holiday-snowfall {
+    to {
+        background-position:
+            143px 540px,
+            -51px 370px,
+            85px 855px;
+    }
+}
+
+@keyframes holiday-glow {
+    0%,
+    100% {
+        opacity: 0;
+    }
+    45%,
+    55% {
+        opacity: 1;
+    }
+}

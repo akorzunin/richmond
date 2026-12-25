@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
-import { Menu, X } from 'lucide-react';
+import { Menu, Snowflake, X } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -58,8 +58,21 @@ const Header = () => {
     return (
         <>
             <header className="sticky top-0 z-50 bg-white/70 dark:bg-default-50 backdrop-blur-md border-b border-default-200 dark:border-default-100 shadow-sm">
-                <nav className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4">
-                    <div className="flex items-center gap-3">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 overflow-hidden text-sky-500/45 dark:text-sky-200/50"
+                >
+                    {Array.from({ length: 14 }, (_, i) => (
+                        <Snowflake
+                            key={i}
+                            size={i % 3 === 0 ? 16 : 12}
+                            className={`absolute ${i % 2 ? 'bottom-0 rotate-12' : 'top-0 -rotate-12'} ${i % 3 ? 'hidden sm:block' : ''}`}
+                            style={{ left: `${2 + i * 7}%` }}
+                        />
+                    ))}
+                </div>
+                <nav className="relative mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4">
+                    <div className="flex items-center gap-2 sm:gap-3">
                         <button
                             type="button"
                             aria-label={isMenuOpen ? 'Закрыть меню' : 'Открыть меню'}
@@ -68,12 +81,36 @@ const Header = () => {
                         >
                             {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
                         </button>
-                        <Avatar className="size-9 shadow-md hover:scale-105 transition-transform">
-                            <AvatarImage src={`${import.meta.env.BASE_URL}avatar.webp`} alt="Ричик" />
-                            <AvatarFallback>Кот</AvatarFallback>
-                        </Avatar>
-                        <Link to="/" className="font-bold text-foreground text-lg tracking-wide">
-                            Пушистик дня 🐾
+                        <div className="relative shrink-0 transition-transform hover:scale-105">
+                            <Avatar className="size-9 shadow-md">
+                                <AvatarImage src={`${import.meta.env.BASE_URL}avatar.webp`} alt="Ричик" />
+                                <AvatarFallback>Кот</AvatarFallback>
+                            </Avatar>
+                            <svg
+                                aria-hidden="true"
+                                viewBox="0 0 42 26"
+                                className="pointer-events-none absolute -top-3.5 -left-1 h-6 w-10 -rotate-12 drop-shadow-sm"
+                            >
+                                <path
+                                    d="M4 19 Q14 -8 33 6 L38 14 Q32 10 28 11 L33 19Z"
+                                    fill="#ed2544"
+                                    stroke="#ad1434"
+                                />
+                                <path d="M21 5 Q28 5 31 16 L25 16Z" fill="#bc1233" />
+                                <g fill="white" stroke="#cbd5e1">
+                                    <path d="M3 17 Q18 12 33 17 C37 18 36 25 32 24 Q18 20 4 24 C0 25 -1 18 3 17Z" />
+                                    <circle cx="37" cy="14" r="4.5" />
+                                </g>
+                            </svg>
+                        </div>
+                        <Link
+                            to="/"
+                            className="flex items-center gap-1 font-bold text-foreground text-base sm:text-lg tracking-wide whitespace-nowrap"
+                        >
+                            Пушистик дня
+                            <span aria-hidden="true" className="hidden min-[380px]:inline text-2xl">
+                                ⛄
+                            </span>
                         </Link>
                         <ThemeToggle />
                     </div>
