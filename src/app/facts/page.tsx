@@ -16,8 +16,9 @@ const catFacts = [
             'У кошек есть фаза быстрого сна, как у людей, и они видят сны!',
             'Положение сна показывает настроение: клубочком — холодно, на спине — полное доверие.',
         ],
-        color: 'from-purple-100 to-pink-100',
-        badgeColor: 'secondary',
+        color: 'from-purple-100/80 to-pink-50 dark:from-purple-900/45 dark:to-pink-950/55',
+        badgeColor:
+            'border-purple-300 bg-purple-100 text-purple-800 dark:border-purple-500/60 dark:bg-purple-950 dark:text-purple-200',
     },
     {
         id: 2,
@@ -29,8 +30,9 @@ const catFacts = [
             'Слух в 3 раза лучше человеческого — слышат ультразвук, который издают грызуны.',
             'В темноте видят в 6-8 раз лучше человека благодаря тапетуму — отражающему слою в глазах.',
         ],
-        color: 'from-yellow-100 to-orange-100',
-        badgeColor: 'warning',
+        color: 'from-yellow-100/80 to-orange-50 dark:from-yellow-900/45 dark:to-orange-950/55',
+        badgeColor:
+            'border-orange-300 bg-orange-100 text-orange-800 dark:border-orange-500/60 dark:bg-orange-950 dark:text-orange-200',
     },
     {
         id: 3,
@@ -42,8 +44,9 @@ const catFacts = [
             'Медленное моргание — «кошачий поцелуй», выражение любви и доверия.',
             'Поднятый вертикально хвост — знак дружелюбия и хорошего настроения.',
         ],
-        color: 'from-blue-100 to-cyan-100',
-        badgeColor: 'primary',
+        color: 'from-blue-100/80 to-cyan-50 dark:from-blue-900/45 dark:to-cyan-950/55',
+        badgeColor:
+            'border-blue-300 bg-blue-100 text-blue-800 dark:border-blue-500/60 dark:bg-blue-950 dark:text-blue-200',
     },
     {
         id: 4,
@@ -55,8 +58,9 @@ const catFacts = [
             'Кошки потеют только через подушечки лап.',
             'Частое вылизывание — не только гигиена, но и снятие стресса.',
         ],
-        color: 'from-red-100 to-pink-100',
-        badgeColor: 'danger',
+        color: 'from-red-100/80 to-pink-50 dark:from-red-900/45 dark:to-pink-950/55',
+        badgeColor:
+            'border-red-300 bg-red-100 text-red-800 dark:border-red-500/60 dark:bg-red-950 dark:text-red-200',
     },
     {
         id: 5,
@@ -68,8 +72,9 @@ const catFacts = [
             'Кошки не чувствуют сладкий вкус из-за отсутствия нужных рецепторов.',
             'Сердцебиение — 110-140 ударов в минуту (в 2 раза быстрее человеческого).',
         ],
-        color: 'from-green-100 to-emerald-100',
-        badgeColor: 'success',
+        color: 'from-green-100/80 to-emerald-50 dark:from-green-900/45 dark:to-emerald-950/55',
+        badgeColor:
+            'border-green-300 bg-green-100 text-green-800 dark:border-green-500/60 dark:bg-green-950 dark:text-green-200',
     },
 ];
 
@@ -140,7 +145,7 @@ const CatFactsPage = () => {
                     </p>
                 </div>
 
-                <Card className="mb-8 sm:mb-10 shadow-2xl rounded-3xl bg-gradient-to-r from-pink-100 to-blue-100 dark:from-pink-900/20 dark:to-blue-900/20 backdrop-blur-md border-2 border-white/50">
+                <Card className="mb-8 sm:mb-10 shadow-2xl rounded-3xl bg-gradient-to-r from-fuchsia-50 to-indigo-100/70 dark:from-fuchsia-950/45 dark:to-indigo-950/60 dark:border-violet-300/20 backdrop-blur-md border-2 border-violet-200/60">
                     <CardContent className="p-5 sm:p-8">
                         <div className="flex flex-col md:flex-row items-center gap-4 sm:gap-6">
                             <div className="flex-shrink-0">
@@ -194,7 +199,7 @@ const CatFactsPage = () => {
                                         <Button
                                             size="sm"
                                             onClick={handleShare}
-                                            className="text-xs sm:text-sm"
+                                            className="text-xs sm:text-sm bg-violet-700 text-white hover:bg-violet-600 active:bg-violet-800 dark:bg-violet-300 dark:text-violet-950 dark:hover:bg-violet-200 dark:active:bg-violet-400"
                                         >
                                             <Share2 size={16} />
                                             Поделиться
@@ -203,7 +208,7 @@ const CatFactsPage = () => {
                                             variant="muted"
                                             size="sm"
                                             onClick={handleNewFact}
-                                            className="text-xs sm:text-sm"
+                                            className="text-xs sm:text-sm bg-violet-100 text-violet-900 ring-1 ring-inset ring-violet-300/70 hover:bg-violet-200 active:bg-violet-300 dark:bg-violet-300/15 dark:text-violet-100 dark:ring-violet-300/35 dark:hover:bg-violet-300/25 dark:active:bg-violet-300/30"
                                         >
                                             <RefreshCw size={16} />
                                             Другой факт
@@ -219,7 +224,7 @@ const CatFactsPage = () => {
                     {catFacts.map((category) => (
                         <Card
                             key={category.id}
-                            className={`shadow-xl rounded-2xl backdrop-blur-md border-2 border-white/50 bg-gradient-to-br ${category.color} dark:bg-gradient-to-br dark:from-default-200 dark:to-default-300`}
+                            className={`shadow-xl rounded-2xl backdrop-blur-md border-2 border-white/50 dark:border-white/15 bg-gradient-to-br ${category.color}`}
                         >
                             <CardContent className="p-4 sm:p-6">
                                 <div className="flex items-center gap-2 mb-3 sm:mb-4">
@@ -231,10 +236,13 @@ const CatFactsPage = () => {
                                     {category.facts.map((fact, index) => (
                                         <div
                                             key={index}
-                                            className="rounded-xl border border-default-200 dark:border-default-100 bg-white/60 dark:bg-default-100/60 mb-2 px-3 sm:px-4 py-2 sm:py-3"
+                                            className="rounded-xl border border-default-200 dark:border-white/15 bg-white/60 dark:bg-black/20 mb-2 px-3 sm:px-4 py-2 sm:py-3"
                                         >
                                             <div className="flex items-start gap-2 min-w-0">
-                                                <Badge variant="secondary" className="flex-shrink-0">
+                                                <Badge
+                                                    variant="secondary"
+                                                    className={`shrink-0 min-w-9 font-bold tabular-nums ${category.badgeColor}`}
+                                                >
                                                     #{index + 1}
                                                 </Badge>
                                                 <span className="font-semibold text-sm sm:text-base">
