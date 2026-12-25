@@ -47,6 +47,7 @@ const ViewPhotoModal: FC<Props> = ({
             index={normalizedIndex}
             onIndexChange={(index) => setSelectedImageIndex(index)}
             maskOpacity={0.9}
+            maskClassName="dark:bg-overlay/90!"
             bannerVisible={false}
             photoClosable
             pullClosable

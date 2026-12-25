@@ -169,7 +169,7 @@ const Header = () => {
                         type="button"
                         aria-label="Закрыть меню"
                         onClick={() => setIsMenuOpen(false)}
-                        className="fixed inset-x-0 bottom-0 top-16 z-0 bg-black/20 lg:hidden"
+                        className="fixed inset-x-0 bottom-0 top-16 z-0 bg-overlay/20 lg:hidden"
                     />
                 )}
 

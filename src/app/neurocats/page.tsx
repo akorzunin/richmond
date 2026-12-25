@@ -65,7 +65,7 @@ export default function NeurocatsPage() {
 
     return (
         <div
-            className={`neurocats-page relative isolate min-h-[calc(100svh-4rem)] w-full overflow-hidden ${showRain ? 'dark group/rain bg-[#030610] text-white' : 'text-foreground'}`}
+            className={`neurocats-page relative isolate min-h-[calc(100svh-4rem)] w-full overflow-hidden ${showRain ? 'dark group/rain bg-background text-white' : 'text-foreground'}`}
         >
             {showRain && <DataRain className="opacity-50" />}
             <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
@@ -84,7 +84,7 @@ export default function NeurocatsPage() {
                         </Button>
                         <div
                             role="status"
-                            className="flex items-center gap-2 rounded-full border border-default-200 bg-white/70 dark:border-default-100 dark:bg-default-50 group-[.dark]/rain:border-white/15 group-[.dark]/rain:bg-slate-950/90 px-4 py-2 text-sm"
+                            className="flex items-center gap-2 rounded-full border border-default-200 bg-white/70 dark:border-default-100 dark:bg-default-50 group-[.dark]/rain:border-white/15 group-[.dark]/rain:bg-card/90 px-4 py-2 text-sm"
                         >
                             <span
                                 className={`size-2 shrink-0 rounded-full ${status === 'ready' ? 'bg-emerald-600 dark:bg-emerald-400' : status === 'busy' || status === 'gpu_unavailable' ? 'bg-amber-500 dark:bg-amber-300' : 'bg-slate-400'}`}
@@ -98,18 +98,18 @@ export default function NeurocatsPage() {
                         </div>
                     </div>
                 </div>
-                <div className="grid gap-6 rounded-3xl border border-default-200 bg-white/70 dark:border-default-100 dark:bg-default-50 group-[.dark]/rain:border-white/15 group-[.dark]/rain:bg-slate-950/90 p-4 shadow-lg backdrop-blur-md sm:p-7 md:grid-cols-[2fr_3fr] md:gap-8">
+                <div className="grid gap-6 rounded-3xl border border-default-200 bg-white/70 dark:border-default-100 dark:bg-default-50 group-[.dark]/rain:border-white/15 group-[.dark]/rain:bg-card/90 p-4 shadow-lg backdrop-blur-md sm:p-7 md:grid-cols-[2fr_3fr] md:gap-8">
                     <section className="min-w-0">
                         <h2 className="mb-4 text-xl font-semibold">
                             {source ? 'Выберите фото' : 'Пример генерации'}
                         </h2>
-                        <figure className="relative overflow-hidden rounded-2xl bg-default-100 dark:bg-black/40">
+                        <figure className="relative overflow-hidden rounded-2xl bg-default-100 dark:bg-background">
                             <img
                                 className="h-60 w-full object-contain md:aspect-square md:h-auto"
                                 src={source ? photoUrl(source.key, 'preview') : preview(mood.id)}
                                 alt={source?.cat ?? `Ричмонд · ${mood.label}`}
                             />
-                            <figcaption className="absolute bottom-3 left-3 max-w-[90%] truncate rounded-lg bg-black/75 text-white px-3 py-1 text-sm">
+                            <figcaption className="absolute bottom-3 left-3 max-w-[90%] truncate rounded-lg bg-overlay/75 text-white px-3 py-1 text-sm">
                                 {source?.cat ?? `Ричмонд · ${mood.label}`}
                             </figcaption>
                         </figure>

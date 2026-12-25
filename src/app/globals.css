@@ -37,7 +37,7 @@ body {
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    background: radial-gradient(ellipse at 50% 0%, #0a1020, #05070d 55%, #020308);
+    background: radial-gradient(ellipse at 50% 0%, #38497c, #29325a 55%, #292446);
 }
 
 .dr-root--contained {
@@ -60,18 +60,24 @@ body {
 }
 
 .dr-vignette {
-    background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.62));
+    background: radial-gradient(ellipse at center, transparent 35%, rgb(36 32 73 / 55%));
+}
+
+.dark .PhotoView-Slider__ArrowLeft svg,
+.dark .PhotoView-Slider__ArrowRight svg {
+    background: color-mix(in srgb, var(--overlay) 75%, transparent);
 }
 
 .dark body {
     background-image:
-        radial-gradient(ellipse at 15% 10%, #342733, transparent 45%),
-        radial-gradient(ellipse at 85% 25%, #202d40, transparent 45%),
-        linear-gradient(145deg, #1d1b25, #161c29);
+        radial-gradient(ellipse at 15% 10%, #49345a, transparent 45%),
+        radial-gradient(ellipse at 85% 25%, #2d4669, transparent 45%),
+        linear-gradient(145deg, #292942, #202942);
 }
 
 :root {
     --background: #ffffff;
+    --overlay: #000;
     --foreground: #171717;
 
     --card: #ffffff;
@@ -141,25 +147,26 @@ body {
 }
 
 .dark {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #232940;
+    --overlay: #202441;
+    --foreground: #f3f4ff;
 
-    --card: #0a0a0a;
-    --card-foreground: #ededed;
+    --card: var(--default-50);
+    --card-foreground: #f3f4ff;
 
-    --popover: #0a0a0a;
-    --popover-foreground: #ededed;
+    --popover: var(--default-50);
+    --popover-foreground: #f3f4ff;
 
-    --primary: #4ba0fa;
+    --primary: #80beff;
     --primary-foreground: #000000;
 
     --secondary: #9750dd;
     --secondary-foreground: #ffffff;
 
-    --muted: #27272a;
-    --muted-foreground: #a1a1aa;
+    --muted: var(--default-100);
+    --muted-foreground: var(--default-500);
 
-    --accent: #27272a;
+    --accent: var(--default-100);
     --accent-foreground: #fafafa;
 
     --destructive: #ff5275;
@@ -172,16 +179,16 @@ body {
     --warning: #f5a524;
     --warning-foreground: #000000;
 
-    --border: #3f3f46;
-    --input: #3f3f46;
-    --ring: #4ba0fa;
+    --border: var(--default-200);
+    --input: var(--default-200);
+    --ring: #80beff;
 
-    --default-50: #18181b;
-    --default-100: #27272a;
-    --default-200: #3f3f46;
-    --default-300: #52525b;
-    --default-400: #71717a;
-    --default-500: #a1a1aa;
+    --default-50: #303650;
+    --default-100: #3b4260;
+    --default-200: #505978;
+    --default-300: #677294;
+    --default-400: #8994b4;
+    --default-500: #bcc5df;
     --default-600: #d4d4d8;
     --default-700: #e4e4e7;
     --default-800: #f4f4f5;
@@ -210,6 +217,7 @@ body {
 
 @theme inline {
     --color-background: var(--background);
+    --color-overlay: var(--overlay);
     --color-foreground: var(--foreground);
     --color-card: var(--card);
     --color-card-foreground: var(--card-foreground);
@@ -309,7 +317,7 @@ input:-webkit-autofill {
 }
 
 .dark input:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 30px #1f2937 inset !important;
+    -webkit-box-shadow: 0 0 0 30px var(--default-100) inset !important;
 }
 
 .custom-datepicker {

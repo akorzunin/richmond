@@ -66,7 +66,7 @@ export function History({ jobs }: { jobs: Job[] }) {
     const [selection, setSelection] = useState<number>();
     const selected = jobs.find((job) => job.id === selection) ?? jobs[0];
     return (
-        <section className="mt-6 rounded-3xl border border-default-200 bg-white/70 dark:border-default-100 dark:bg-default-50 group-[.dark]/rain:border-white/15 group-[.dark]/rain:bg-slate-950/90 p-5 sm:p-7">
+        <section className="mt-6 rounded-3xl border border-default-200 bg-white/70 dark:border-default-100 dark:bg-default-50 group-[.dark]/rain:border-white/15 group-[.dark]/rain:bg-card/90 p-5 sm:p-7">
             <h2 className="mb-4 text-xl font-semibold">Мои генерации</h2>
             <div className="grid gap-5 sm:grid-cols-2">
                 <div className="max-h-96 space-y-2 overflow-y-auto">

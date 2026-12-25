@@ -236,7 +236,7 @@ const CatFactsPage = () => {
                                     {category.facts.map((fact, index) => (
                                         <div
                                             key={index}
-                                            className="rounded-xl border border-default-200 dark:border-white/15 bg-white/60 dark:bg-black/20 mb-2 px-3 sm:px-4 py-2 sm:py-3"
+                                            className="rounded-xl border border-default-200 dark:border-white/15 bg-white/60 dark:bg-background/40 mb-2 px-3 sm:px-4 py-2 sm:py-3"
                                         >
                                             <div className="flex items-start gap-2 min-w-0">
                                                 <Badge

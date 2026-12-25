@@ -792,7 +792,7 @@ const CatPage = () => {
                                                                               className="size-full cursor-pointer object-cover transition-transform duration-300 hover:scale-105"
                                                                           />
                                                                           {photo.isGif && (
-                                                                              <span className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-black/65 px-2 py-1 text-xs font-semibold tracking-wide text-white shadow-sm">
+                                                                              <span className="pointer-events-none absolute bottom-2 left-2 rounded-md bg-overlay/65 dark:bg-overlay/80 px-2 py-1 text-xs font-semibold tracking-wide text-white shadow-sm">
                                                                                   GIF
                                                                               </span>
                                                                           )}
