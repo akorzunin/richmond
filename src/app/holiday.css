@@ -1,3 +1,281 @@
+.daily-feature {
+    --ink: #36283e;
+    --detail: #66596d;
+    --gold: #915e2e;
+    --rule: rgb(111 76 90 / 22%);
+    --frame: #fffaf1;
+    --foil: #b78448;
+    --action: #482e52;
+    --on-action: #fffcf6;
+    color: var(--ink);
+    font-family: 'Manrope Variable', sans-serif;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(4rem, 8vw, 7.5rem);
+    align-items: center;
+    max-width: 76rem;
+    min-height: calc(100svh - 9.5rem);
+    margin-inline: auto;
+    padding: clamp(3rem, 6vh, 5rem) 4.5rem;
+}
+
+.dark .daily-feature {
+    --ink: #fff7ec;
+    --detail: #d7d6ea;
+    --gold: #efc791;
+    --rule: rgb(255 230 211 / 25%);
+    --frame: #454964;
+    --foil: #edc996;
+    --action: #f6d6aa;
+    --on-action: #382943;
+}
+
+.portrait {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: clamp(20rem, 61svh, 31rem);
+    margin-inline: auto;
+    aspect-ratio: 5 / 6;
+    border-radius: 50% 50% 2rem 2rem / 42% 42% 2rem 2rem;
+    background: var(--frame);
+    box-shadow: 0 24px 60px -20px rgb(44 23 62 / 35%);
+}
+
+.portrait::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: inherit;
+    border: 1px solid var(--foil);
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+.portrait-frame {
+    position: absolute;
+    inset: 7px;
+    border-radius: inherit;
+    overflow: hidden;
+}
+
+.portrait-frame img,
+.portrait-open {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 42%;
+}
+
+.portrait-open {
+    cursor: zoom-in;
+    display: block;
+}
+
+.portrait-open:focus-visible {
+    outline-offset: -5px;
+    border-radius: inherit;
+}
+
+.portrait-stars {
+    position: absolute;
+    left: -1%;
+    top: 0;
+    width: 18%;
+    color: var(--foil);
+}
+
+.portrait-seal {
+    position: absolute;
+    width: 24%;
+    left: -9%;
+    bottom: 10%;
+    color: #885127;
+    transform: rotate(-14deg);
+    filter: drop-shadow(0 6px 10px rgb(52 31 21 / 20%));
+    pointer-events: none;
+}
+
+.portrait-open span,
+.portrait-controls {
+    position: absolute;
+    bottom: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgb(37 29 49 / 65%);
+    color: white;
+    backdrop-filter: blur(14px);
+    border: 1px solid rgb(255 255 255 / 40%);
+}
+
+.portrait-open span {
+    right: 1.1rem;
+    width: 44px;
+    height: 44px;
+}
+
+.portrait-controls {
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.portrait-controls button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.portrait-controls button:hover,
+.portrait-open:hover span {
+    background: rgb(56 45 68 / 85%);
+}
+
+.portrait-kicker,
+.portrait-habits h2,
+.portrait-details dt {
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1.5;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+}
+
+.portrait-kicker,
+.portrait-habits h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--gold);
+}
+
+.portrait-kicker span {
+    width: 3rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+}
+
+.portrait-kicker time {
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+.portrait-copy {
+    overflow-wrap: anywhere;
+}
+
+.portrait-copy h1 {
+    font:
+        600 clamp(4.5rem, 8vw, 7.5rem)/0.98 'Cormorant Garamond Variable',
+        Georgia,
+        serif;
+    letter-spacing: -0.045em;
+    margin: 1.1rem 0 1.35rem;
+    text-wrap: balance;
+}
+
+.portrait-copy h1.long-name {
+    font-size: clamp(3rem, 5vw, 4.75rem);
+}
+
+.portrait-story {
+    margin-top: 1.25rem;
+    white-space: pre-line;
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    line-height: 1.7;
+    color: var(--detail);
+}
+
+.portrait-details {
+    display: flex;
+    margin-top: 1.75rem;
+    padding-block: 1.3rem;
+    border-block: 1px solid var(--rule);
+}
+
+.portrait-details div + div {
+    padding-left: clamp(0.8rem, 1.8vw, 1.7rem);
+    margin-left: clamp(0.8rem, 1.8vw, 1.7rem);
+    border-left: 1px solid var(--rule);
+}
+
+.portrait-details dt {
+    font-size: 0.66rem;
+    color: var(--detail);
+}
+
+.portrait-details dd {
+    margin-top: 0.3rem;
+    font-weight: 750;
+}
+
+.portrait-habits {
+    margin-top: 1.75rem;
+}
+
+.portrait-habits ul {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 0.7rem;
+    gap: 0.4rem 1rem;
+    font-size: 0.95rem;
+    font-weight: 550;
+}
+
+.portrait-habits li::before {
+    content: '✦';
+    margin-right: 0.5rem;
+    color: var(--gold);
+    font-size: 0.8em;
+}
+
+.portrait-actions,
+.portrait-actions > * {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.portrait-actions {
+    margin-top: 2rem;
+}
+
+.portrait-actions > * {
+    justify-content: center;
+    height: 3.25rem;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.portrait-actions a {
+    padding-inline: 1.6rem;
+    font-size: 0.94rem;
+    font-weight: 750;
+    background: var(--action);
+    color: var(--on-action);
+}
+
+.portrait-actions button {
+    width: 3.25rem;
+    border: 1px solid var(--rule);
+}
+
+.portrait-actions button:hover {
+    background: var(--frame);
+}
+
+.portrait-actions a:hover {
+    filter: brightness(1.13);
+}
+
 .holiday-snow {
     position: fixed;
     inset: 0;
@@ -12,53 +290,75 @@
     aspect-ratio: 1;
     border-radius: 50%;
     background: white;
-}
-
-@media (max-width: 640px) {
-    .holiday-snow span:nth-child(n + 51) {
-        display: none;
-    }
-}
-
-.holiday-glow {
-    opacity: 0.5;
+    opacity: 0.6;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .holiday-snow span {
-        animation-name: holiday-snowfall, holiday-sway;
-        animation-timing-function: linear, ease-in-out;
+        animation-name: holiday-snowfall;
+        animation-timing-function: linear;
         animation-iteration-count: infinite;
-        animation-direction: normal, alternate;
     }
 
-    .holiday-glow {
-        animation: holiday-glow 1.8s ease-in-out infinite;
+    .portrait-actions > * {
+        transition:
+            transform 200ms,
+            background-color 200ms;
+    }
+
+    .portrait-actions > *:hover {
+        transform: translateY(-2px);
     }
 }
 
 @keyframes holiday-snowfall {
     to {
-        translate: var(--drift) calc(100dvh + 16px);
+        translate: 3vw calc(100dvh + 16px);
     }
 }
 
-@keyframes holiday-sway {
-    from {
-        transform: translateX(calc(-1 * var(--sway)));
+@media (max-width: 56rem) {
+    .daily-feature {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 35rem;
+        padding: 2rem 1.5rem 3rem;
+        gap: 2.25rem;
     }
-    to {
-        transform: translateX(var(--sway));
+
+    .portrait {
+        max-width: min(86%, 23rem);
+    }
+
+    .portrait-copy h1 {
+        font-size: clamp(3.75rem, 15vw, 5.5rem);
+        margin: 0.8rem 0 1rem;
+    }
+
+    .portrait-kicker {
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+    }
+
+    .portrait-kicker span {
+        flex: 1;
+    }
+
+    .portrait-details dd {
+        font-size: 0.9rem;
+    }
+
+    .portrait-actions a {
+        flex: 1;
+        padding-inline: 0.8rem;
+    }
+
+    .portrait-open span {
+        right: 0.55rem;
     }
 }
 
-@keyframes holiday-glow {
-    0%,
-    100% {
-        opacity: 0;
-    }
-    45%,
-    55% {
-        opacity: 1;
+@media (max-width: 23rem) {
+    .portrait-open span {
+        display: none;
     }
 }
